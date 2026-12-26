@@ -37,14 +37,16 @@ La fila «sin probar» se confirma en la primera ejecución programada. La nota 
 
 ## Enlaces de las fuentes
 
-`herramientas/comprueba_enlaces.py` abre las 108 direcciones de `datos/enlaces.json`, que están en 14 servidores: 59 en el INE, 35 en la Junta de Andalucía y 14 en los demás (ayuntamientos, Ministerios, BOE, Eurostat, Wikimedia Commons, la Diócesis y los resultados electorales de la Junta).
+`herramientas/comprueba_enlaces.py` abre las 110 direcciones de `datos/enlaces.json`, que están en 15 servidores: 60 en el INE, 35 en la Junta de Andalucía y 15 en los demás (ayuntamientos, Ministerios, BOE, Agencia Tributaria, Eurostat, Wikimedia Commons, la Diócesis y los resultados electorales de la Junta).
 
 | Fecha y entorno | Comprobadas | Fallan | Sin respuesta |
 |---|---:|---:|---|
 | 23-12-2026, entorno de trabajo de Claude | 101 | 0 | 7: el proxy no admite `www.boe.es` (2), `commons.wikimedia.org`, `infoelectoral.interior.gob.es`, `resultadoseleccionesandalucia.es`, `www.transparencia.diocesisalmeria.org` ni `ec.europa.eu` |
 | 23-12-2026, GitHub Actions (`bc34a35`) | 107 | 0 | 1: `infoelectoral.interior.gob.es`, que responde 403 |
+| 26-12-2026, 14:59 UTC, GitHub Actions (`a9c9a2d`) | 106 | 1: la página de `www.transparencia.diocesisalmeria.org` llegó sin su texto | 3: el Interior (403) y las dos de `www.boe.es`, que no contestó a tiempo |
+| 26-12-2026, 15:06 UTC, GitHub Actions, la misma versión | 109 | 0 | 1: el Interior (403) |
 
-Un servidor que no responde no cuenta como enlace roto y no abre incidencia: queda en las notas de la ejecución. El del Ministerio del Interior se abre a mano.
+Un servidor que no responde no cuenta como enlace roto y no abre incidencia: queda en las notas de la ejecución. La página que responde sin el texto que tiene que llevar se pide otra vez a los 20 segundos y solo falla si tampoco lo trae. El del Ministerio del Interior se abre a mano.
 
 ## Qué no se vigila
 
