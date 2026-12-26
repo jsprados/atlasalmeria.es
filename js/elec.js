@@ -1,4 +1,4 @@
-// Almería por secciones · js/elec.js
+// ATLAS ALMERÍA · js/elec.js
 // P10: bloque «Elecciones». Lee las convocatorias de datos/elec/<id>.json (recuentos por unidad) y calcula al pintar los porcentajes,
 // la fuerza más votada y el censo electoral, con el mismo formato que los demás ficheros (valores[nivel][código] = [[valor, estado, nota], ...]),
 // para que frase, KPI, mapa, ranking y evolución se reutilicen sin cambios.
@@ -26,18 +26,15 @@ const ES=f=>({f,anios:[],niv:ENIV,g:'elec',get tabla(){return (ETFU[ETIPO]||ETFU
  get orig(){return (EL.origen_tipo||{})[ETIPO]||null},get per(){return perF(f).filter(p=>convT(ETIPO).includes(p))},get ay(){return this.per}});
 if(EL){
  const DERM={epar:'votantes entre censo',eabs:'censo menos votantes, entre censo',eblc:'votos en blanco entre voto válido (blancos más votos a candidaturas)',enul:'votos nulos entre votantes'};
- const derM=k=>`${EMED[k].t}: ${DERM[k]}, por 100, calculado al pintar desde los recuentos de la fuente de cada convocatoria. Comarcas y demás agrupaciones que no parten municipios: suma de los recuentos de sus municipios y después el porcentaje.`;
+ const derM=k=>`${EMED[k].t}: ${DERM[k]}, por 100, calculado al pintar desde los recuentos de la fuente de cada convocatoria. Comarcas y demás agrupaciones: suma de los recuentos de sus municipios o, si parten alguno, de las secciones que componen su territorio en el seccionado de la convocatoria, y después el porcentaje.`;
  for(const k of Object.keys(EMED))IND[k]={aviso:()=>avisoElec(),t:EMED[k].t,f:pct,u:k==='eblc'?'% del voto válido':k==='enul'?'% de los votantes':'% del censo',src:[ES(k)],der:derM(k),elec:true};
- IND.ecen={aviso:()=>avisoElec(),parte:true,mapa:'epar',t:'Censo electoral',f:v=>nf(v),u:'electores',src:[ES('ecen')],der:'Electores del censo de la convocatoria, sin residentes ausentes (CERA). Agregados: suma.',
+ IND.ecen={aviso:()=>avisoElec(),parte:true,mapa:'epar',t:'Censo electoral',f:v=>nf(v),u:'electores',src:[ES('ecen')],der:'Electores del censo de la convocatoria, sin residentes ausentes (CERA). Agregados: suma de sus municipios o, si parten alguno, de sus secciones.',
   nomap:'Un recuento absoluto no se pinta en coropleta: el mapa muestra la participación.',elec:true};
- IND.efue={aviso:()=>avisoElec(),t:'Fuerza más votada',f:v=>v,u:'candidatura',src:[ES('efue')],elec:true,der:`Candidatura con más votos en la unidad. Si dos o más empatan en el máximo, la unidad se marca como empate. Comarcas y demás agrupaciones: sobre la suma de los votos de sus municipios.`};
+ IND.efue={aviso:()=>avisoElec(),t:'Fuerza más votada',f:v=>v,u:'candidatura',src:[ES('efue')],elec:true,der:`Candidatura con más votos en la unidad. Si dos o más empatan en el máximo, la unidad se marca como empate. Comarcas y demás agrupaciones: sobre la suma de los votos de sus municipios o, si parten alguno, de sus secciones.`};
  for(const fa of EFAM){const k='ep'+fa.id;IND[k]={aviso:()=>avisoElec(),t:`Voto a ${fa.nombre}`,ts:fa.sigla,f:pct,u:'% del voto válido',src:[ES(k)],elec:true,der:`Votos a la candidatura entre voto válido (blancos más votos a candidaturas), por 100. Candidaturas comparadas entre convocatorias por familia: ${[...fa.nombres.map(x=>`${x.nombre} (${perC(x.conv)})`),...Object.entries(fa.estados||{}).map(([cv,e])=>`${perC(cv)}: ${e.nota}`)].join('; ')}. Si no concurrió figura «no concurrió», nunca 0.`};SUJ[k]=[`el voto a ${fa.sigla}`,'m']}
  Object.assign(SUJ,{epar:['la participación','f'],eabs:['la abstención','f'],eblc:['el voto en blanco','m'],enul:['el voto nulo','m'],efue:['la fuerza más votada','f'],
   ecen:['el censo electoral','m']});
  UNF.ecen=1;
- // niveles sin dato electoral: el motivo, para KPI y avisos
- const NOEL=`No se ofrece en este ámbito: ${lista(Object.keys(EL.fuera||{}).map(l=>LV[l]?LV[l].plural_corto:l))} parten municipios con el seccionado de 2026, que no es el de las convocatorias.`;
- for(const k of Object.keys(IND))if(IND[k].elec)IND[k].noagg=NOEL;
  const bi=BLK.findIndex(b=>b.k==='buscar');
  BLK.splice(bi<0?BLK.length:bi,0,{k:'elec',t:'Elecciones',elec:true,ind:['epar','eabs','eblc','enul','efue',...EFAM.map(fa=>'ep'+fa.id),'ecen'],
   grupos:[['Participación y voto',['epar','eabs','eblc','enul','ecen']],['Resultado',['efue']],['Candidaturas',EFAM.map(fa=>'ep'+fa.id)]]});
@@ -50,8 +47,11 @@ if(EL)document.addEventListener('change',e=>{if(e.target&&e.target.id==='etipo')
 if(EL)window.addEventListener('hashchange',()=>{const m=decodeURIComponent(location.hash).match(/[gsmea]\d{8}/g)||[];const c=EL.convocatorias.find(x=>m.includes(x.id));if(c)ETIPO=c.tipo});
 // ---------- carga: las convocatorias se leen una vez y producen todos los ficheros virtuales a la vez
 let EBUILT=null;const ERES={};
+// H12 (auditoría 6): recuentos de origen con más votantes que electores, por convocatoria y nivel. Se publican como vienen y la vista lo dice
+const EMAS={};
+const masVotantes=()=>['epar','eabs','ecen'].includes(S.i)?(EMAS[S.y]?.[effLv()]||[]).map(([c,v,n])=>`El recuento de la fuente da más votantes (${nf(v)}) que electores (${nf(n)}) ${deUnidad(c).replace(/^del /,'en el ').replace(/^de /,'en ')}, así que su participación pasa del 100 % y su abstención sale negativa. Es la cifra de origen, sin corregir, y con ella ocupa su puesto en el ranking.`):[];
 // v1.1: una convocatoria con resultado provisional lleva aviso visible en el bloque (calc lo muestra en #av1)
-const avisoElec=()=>{const r=ERES[S.y],fa=EFAM.find(f=>'ep'+f.id===S.i),e=fa?.estados?.[S.y],t=[];
+const avisoElec=()=>{const r=ERES[S.y],fa=EFAM.find(f=>'ep'+f.id===S.i),e=fa?.estados?.[S.y],t=masVotantes();
  if(r&&r.estado==='sin_cuadre_oficial')t.push('Resultado del SIEL pendiente de contrastar con el resultado oficial publicado en el BOJA.');
  if(r&&r.estado==='provisional')t.push(`Resultado provisional (${r.fuente}, ${fechas([r.fecha])}): se sustituirá por el definitivo cuando se publique.`);
  if(e&&e.estado==='en_resto')t.push(`En ${perL(S.y)} ${e.nota}.`);return t.join(' ')};
@@ -66,6 +66,7 @@ async function elecBuild(){
    const par=D.parciales?.[lv]?.[c];
    if(par){for(const k of [...Object.keys(EMED),'ecen','efue',...EFAM.map(fa=>'ep'+fa.id)]){const V=out[k].valores[lv]??={};(V[c]??=ECONV.map(()=>[null,'sin_dato']))[i]=[null,'no_procede',par]}continue}
    const r={censo:a[ci('censo')],votantes:a[ci('votantes')],nulos:a[ci('nulos')],blancos:a[ci('blancos')],candidaturas:a[ci('votos_candidaturas')],validos:ci('validos')>=0?a[ci('validos')]:null};
+   if(r.votantes>r.censo)((EMAS[ECONV[i]]??={})[lv]??=[]).push([c,r.votantes,r.censo]);
    const put=(k,v)=>{const V=out[k].valores[lv]??={};(V[c]??=ECONV.map(()=>[null,'sin_dato']))[i]=v};
    put('ecen',[r.censo,'dato']);
    for(const k of Object.keys(EMED)){const d=EMED[k].den(r);put(k,d>0?[100*EMED[k].num(r)/d,'dato']:[null,'no_calculable',`${EMED[k].dn} 0`])}

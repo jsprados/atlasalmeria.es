@@ -1,0 +1,784 @@
+{
+"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, t = 960 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 98 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0; del 85 al 92, el Padrón continuo, y del 93 al 98, las consultas a medida del Censo de 2021. El 99 y el 100 cubren tablas con textos largos. Del 103 al 107 (23-12-2026), agregados propios que son una cota («≤» o «≥»).",
+"casos": [
+{
+"id": "01",
+"h": "ficha-rnp-provincia-04-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha, provincia"
+},
+{
+"id": "02",
+"h": "ficha-rnp-municipio-04013-2024",
+"v": "m",
+"t": "claro",
+"cubre": "Ficha, municipio, 390 px"
+},
+{
+"id": "03",
+"h": "ficha-rnp-seccion-0402601001-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha, sección con valores ocultos"
+},
+{
+"id": "04",
+"h": "ficha-rnp-comarca-C06-2024",
+"v": "d",
+"t": "oscuro",
+"cubre": "Ficha, comarca, tema oscuro"
+},
+{
+"id": "05",
+"h": "ficha-rnp-arciprestazgo-A05-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha, arciprestazgo"
+},
+{
+"id": "06",
+"h": "ficha-rnp-distrito-0490201-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha, distrito"
+},
+{
+"id": "07",
+"h": "ficha-pob-municipio-04039-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Dirección con el código 04039, que no es unidad actual"
+},
+{
+"id": "08",
+"h": "poblacion-pob-provincia-04-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Población, provincia, recuento"
+},
+{
+"id": "09",
+"h": "poblacion-pob-municipio-04079-2015",
+"v": "d",
+"t": "claro",
+"cubre": "Población, municipio, 2015"
+},
+{
+"id": "10",
+"h": "poblacion-den-seccion-0402601001-2015",
+"v": "d",
+"t": "claro",
+"cubre": "Sección oculta"
+},
+{
+"id": "11",
+"h": "poblacion-den-seccion-0401501001-2018",
+"v": "d",
+"t": "claro",
+"cubre": "Sección con cota inferior"
+},
+{
+"id": "12",
+"h": "poblacion-den-seccion-0401701001-2017",
+"v": "d",
+"t": "claro",
+"cubre": "Sección con cota superior"
+},
+{
+"id": "13",
+"h": "poblacion-ext-distrito-0490201-2020",
+"v": "d",
+"t": "claro",
+"cubre": "Distrito, 2020"
+},
+{
+"id": "14",
+"h": "poblacion-edad-comarca-C07-2019",
+"v": "d",
+"t": "claro",
+"cubre": "Comarca, agregado propio, 2019"
+},
+{
+"id": "15",
+"h": "poblacion-m18-arciprestazgo-A03-2022",
+"v": "d",
+"t": "claro",
+"cubre": "Arciprestazgo, 2022"
+},
+{
+"id": "16",
+"h": "poblacion-thog-municipio-04027-2018",
+"v": "d",
+"t": "oscuro",
+"cubre": "Municipio con cota inferior, tema oscuro"
+},
+{
+"id": "17",
+"h": "poblacion-unip-seccion-0401303003-2024",
+"v": "m",
+"t": "claro",
+"cubre": "Sección, 390 px"
+},
+{
+"id": "18",
+"h": "poblacion-cenv-seccion-0401501001-2026",
+"v": "d",
+"t": "claro",
+"cubre": "Sección no calculable, Censo 2026"
+},
+{
+"id": "19",
+"h": "poblacion-cenv-municipio-04015-2026",
+"v": "d",
+"t": "claro",
+"cubre": "Municipio no calculable"
+},
+{
+"id": "20",
+"h": "poblacion-den-arciprestazgo-A02-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Arciprestazgo sin dato, Censo 2021"
+},
+{
+"id": "21",
+"h": "poblacion-pob-provincia-04-2025",
+"v": "d",
+"t": "claro",
+"cubre": "Provincia, Censo 2025"
+},
+{
+"id": "22",
+"h": "poblacion-cnx-municipio-04013-2026",
+"v": "d",
+"t": "claro",
+"cubre": "Municipio, Censo 2026"
+},
+{
+"id": "23",
+"h": "poblacion-cm15-comarca-C01-2023",
+"v": "m",
+"t": "oscuro",
+"cubre": "Comarca, 390 px y tema oscuro"
+},
+{
+"id": "24",
+"h": "demo-cdep-distrito-0401301-2022",
+"v": "d",
+"t": "claro",
+"cubre": "Distrito, enlace con bloque antiguo (demo)"
+},
+{
+"id": "25",
+"h": "poblacion-cmasc-seccion-0401301001-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Sección, Censo 2024"
+},
+{
+"id": "26",
+"h": "renta-rnp-seccion-0401303003-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Renta, sección con cota inferior"
+},
+{
+"id": "27",
+"h": "renta-rnp-seccion-0402601001-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Renta, sección oculta"
+},
+{
+"id": "28",
+"h": "renta-rnp-municipio-04013-2016",
+"v": "d",
+"t": "claro",
+"cubre": "Renta, municipio, 2016"
+},
+{
+"id": "29",
+"h": "renta-rnp-comarca-C04-2018",
+"v": "d",
+"t": "claro",
+"cubre": "Renta, comarca, agregado propio, 2018"
+},
+{
+"id": "30",
+"h": "renta-rnh-provincia-04-2024",
+"v": "d",
+"t": "oscuro",
+"cubre": "Renta, provincia, tema oscuro"
+},
+{
+"id": "31",
+"h": "renta-ruc-distrito-0490201-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Renta, distrito, 2021 (seccionado 2023)"
+},
+{
+"id": "32",
+"h": "renta-mduc-seccion-0401303003-2019",
+"v": "d",
+"t": "claro",
+"cubre": "Mediana, sección con cota inferior, 2019"
+},
+{
+"id": "33",
+"h": "renta-rbp-arciprestazgo-A01-2017",
+"v": "d",
+"t": "claro",
+"cubre": "Renta bruta, arciprestazgo, 2017"
+},
+{
+"id": "34",
+"h": "renta-rbh-municipio-04079-2020",
+"v": "m",
+"t": "claro",
+"cubre": "Renta bruta, municipio, 390 px"
+},
+{
+"id": "35",
+"h": "renta-fsal-municipio-04013-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Fuentes de ingreso, municipio"
+},
+{
+"id": "36",
+"h": "renta-fpen-comarca-C02-2022",
+"v": "d",
+"t": "claro",
+"cubre": "Fuentes de ingreso en comarca (no se agrega: ámbito inferior)"
+},
+{
+"id": "37",
+"h": "renta-fdes-seccion-0400602003-2015",
+"v": "d",
+"t": "claro",
+"cubre": "Sección sin dato, 2015"
+},
+{
+"id": "38",
+"h": "renta-fopr-distrito-0400301-2023",
+"v": "d",
+"t": "claro",
+"cubre": "Distrito, 2023"
+},
+{
+"id": "39",
+"h": "renta-fotr-provincia-04-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Provincia sin agregado (ámbito inferior)"
+},
+{
+"id": "40",
+"h": "desig-gini-seccion-0402601001-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Desigualdad, sección oculta"
+},
+{
+"id": "41",
+"h": "desig-gini-distrito-0400101-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Desigualdad, distrito"
+},
+{
+"id": "42",
+"h": "desig-gini-comarca-C06-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Desigualdad en comarca (no se agrega)"
+},
+{
+"id": "43",
+"h": "desig-p8020-municipio-04902-2015",
+"v": "d",
+"t": "oscuro",
+"cubre": "P80/P20, municipio, 2015, tema oscuro"
+},
+{
+"id": "44",
+"h": "desig-p8020-provincia-04-2020",
+"v": "m",
+"t": "claro",
+"cubre": "P80/P20, provincia, 390 px"
+},
+{
+"id": "45",
+"h": "umbrales-u5-provincia-04-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Umbral fijo, provincia"
+},
+{
+"id": "46",
+"h": "umbrales-u75-comarca-C03-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Umbral fijo, comarca"
+},
+{
+"id": "47",
+"h": "umbrales-u10-seccion-0401303007-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Umbral fijo, sección con cota superior"
+},
+{
+"id": "48",
+"h": "umbrales-r60-seccion-0401303003-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Umbral relativo, sección con cota superior"
+},
+{
+"id": "49",
+"h": "umbrales-r50-municipio-04013-2019",
+"v": "d",
+"t": "claro",
+"cubre": "Umbral relativo, municipio, 2019"
+},
+{
+"id": "50",
+"h": "umbrales-r40-distrito-0490201-2016",
+"v": "d",
+"t": "claro",
+"cubre": "Umbral relativo, distrito, 2016"
+},
+{
+"id": "51",
+"h": "umbrales-r140-arciprestazgo-A08-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Umbral relativo, arciprestazgo"
+},
+{
+"id": "52",
+"h": "umbrales-r200-municipio-04079-2024",
+"v": "d",
+"t": "oscuro",
+"cubre": "Umbral relativo, municipio, tema oscuro"
+},
+{
+"id": "53",
+"h": "umbrales-n60e-municipio-04001-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Bajo el 60 % por nacionalidad, municipio"
+},
+{
+"id": "54",
+"h": "umbrales-xu10Ta18-municipio-04001-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Cruce por edad, municipio"
+},
+{
+"id": "55",
+"h": "umbrales-xr60Mext-seccion-0400301001-2024",
+"v": "m",
+"t": "claro",
+"cubre": "Cruce por nacionalidad, sección oculta, 390 px"
+},
+{
+"id": "56",
+"h": "umbrales-xr140Ha65-distrito-0401301-2024",
+"v": "m",
+"t": "oscuro",
+"cubre": "Cruce por edad, distrito, 390 px y tema oscuro"
+},
+{
+"id": "57",
+"h": "buscar-rnp-municipio-04013-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Buscar"
+},
+{
+"id": "58",
+"h": "buscar-rnp-seccion-0401303003-2024",
+"v": "m",
+"t": "claro",
+"cubre": "Buscar, 390 px"
+},
+{
+"id": "59",
+"h": "metodo-rnp-municipio-04013-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Método"
+},
+{
+"id": "60",
+"h": "metodo-rnp-provincia-04-2024",
+"v": "d",
+"t": "oscuro",
+"cubre": "Método, tema oscuro"
+},
+{
+"id": "61",
+"h": "ficha-rnp-seccion-0407901001-2024~v=04066",
+"v": "d",
+"t": "claro",
+"cubre": "Comparador P15: sección de Roquetas con el municipio de Níjar"
+},
+{
+"id": "62",
+"h": "ficha-rnp-seccion-0401303003-2024~v=04013",
+"v": "d",
+"t": "claro",
+"cubre": "Comparador P15: sección con cotas (≥ y ≤) frente a su municipio, sin restar"
+},
+{
+"id": "63",
+"h": "ficha-rnp-seccion-0402601001-2024~v=04013",
+"v": "m",
+"t": "oscuro",
+"cubre": "Comparador P15: sección con valores ocultos, 390 px, tema oscuro"
+},
+{
+"id": "64",
+"h": "ficha-rnp-comarca-C06-2024~v=04",
+"v": "d",
+"t": "claro",
+"cubre": "Comparador P15: comarca (agregado propio) con la provincia, peso del recuento"
+},
+{
+"id": "65",
+"h": "ficha-rnp-barrio-BA07-2024~v=SZ18",
+"v": "d",
+"t": "claro",
+"cubre": "Comparador P15: barrio con una zona de servicios sociales, indicadores que no se agregan"
+},
+{
+"id": "66",
+"h": "ficha-rnp-provincia-04-2024~v=0490201",
+"v": "m",
+"t": "claro",
+"cubre": "Comparador P15: provincia con un distrito, 390 px"
+},
+{
+"id": "67",
+"h": "ficha-rnp-municipio-04013-2024~v=04013",
+"v": "d",
+"t": "claro",
+"cubre": "Comparador P15: la misma unidad en ~v= se descarta"
+},
+{
+"id": "68",
+"h": "ficha-rnp-eracis-ZD049021-2024",
+"v": "d",
+"t": "claro",
+"cubre": "P10 ERACIS: ficha de una zona reconstruida (El Ejido Centro)"
+},
+{
+"id": "69",
+"h": "poblacion-pob-eracis-ZD040132-2024",
+"v": "d",
+"t": "claro",
+"cubre": "P10 ERACIS: mapa y ranking del nivel zona ERACIS"
+},
+{
+"id": "70",
+"h": "vulner-cdep-eracis-ZD040661-2026",
+"v": "m",
+"t": "oscuro",
+"cubre": "P10 ERACIS: bloque Vulnerabilidad con la tabla de zonas, 390 px"
+},
+{
+"id": "71",
+"h": "renta-rnp-eracis-ZD040132-2020",
+"v": "d",
+"t": "claro",
+"cubre": "P10 ERACIS: año cuyo seccionado no conserva las secciones de la zona (no procede)"
+},
+{
+"id": "72",
+"h": "vtur-vtp-eracis-ZD040134-vt202605",
+"v": "d",
+"t": "claro",
+"cubre": "Vivienda turística: porcentaje propio de una zona ERACIS con las viviendas del Censo de 2021"
+},
+{
+"id": "73",
+"h": "vtur-vtp-barrio-BA25-vt202605",
+"v": "m",
+"t": "oscuro",
+"cubre": "Vivienda turística en un barrio, 390 px, tema oscuro"
+},
+{
+"id": "74",
+"h": "vtur-vtd-seccion-0406401002-vt202308",
+"v": "d",
+"t": "claro",
+"cubre": "Edición de viviendas turísticas dibujada con el seccionado de 2011"
+},
+{
+"id": "75",
+"h": "alquiler-alqc_m2-seccion-0401301001-2011",
+"v": "d",
+"t": "claro",
+"cubre": "Alquiler por sección en 2011, base SERPAVI"
+},
+{
+"id": "76",
+"h": "alquiler-alqc_n-barrio-BA07-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Viviendas en alquiler sumadas a un barrio"
+},
+{
+"id": "77",
+"h": "alquiler-ipva-municipio-04013-2024",
+"v": "d",
+"t": "oscuro",
+"cubre": "Índice de precios del alquiler, municipio, tema oscuro"
+},
+{
+"id": "78",
+"h": "nacion-np128-eracis-ZD040791-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Nacionalidad del Padrón en una zona ERACIS"
+},
+{
+"id": "79",
+"h": "nacion-nd128-barrio-BA16-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Segregación por país en un barrio"
+},
+{
+"id": "80",
+"h": "elec-epar-barrio-BA07-g20230723",
+"v": "d",
+"t": "claro",
+"cubre": "Participación electoral en un barrio"
+},
+{
+"id": "81",
+"h": "activ-est-barrio-BA07-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Establecimientos en un barrio"
+},
+{
+"id": "82",
+"h": "renta-rnp-barrio-BA16-2015",
+"v": "d",
+"t": "claro",
+"cubre": "Barrio en un año cuyo seccionado tiene otros códigos y el mismo contorno"
+},
+{
+"id": "83",
+"h": "segreg-cidn-eracis-ZD040134-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Índice de segregación en una zona ERACIS"
+},
+{
+"id": "84",
+"h": "ficha-rnp-eracis-ZD040661-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha de una zona ERACIS con umbrales relativos"
+},
+{
+"id": "85",
+"h": "poblacion-cnx-seccion-0401301001-2015",
+"v": "d",
+"t": "claro",
+"cubre": "Padrón continuo por sección, con el seccionado de 2015"
+},
+{
+"id": "86",
+"h": "poblacion-pob-municipio-04013-2012",
+"v": "m",
+"t": "claro",
+"cubre": "Población del Padrón en un año sin Atlas ni Censo, 390 px"
+},
+{
+"id": "87",
+"h": "poblacion-ext-barrio-BA10-2013",
+"v": "d",
+"t": "claro",
+"cubre": "Padrón en un barrio, con las secciones de 2013 que lo componen"
+},
+{
+"id": "88",
+"h": "segreg-cidn-eracis-ZD040131-2016",
+"v": "d",
+"t": "oscuro",
+"cubre": "Índice de disimilitud del Padrón en una zona ERACIS, tema oscuro"
+},
+{
+"id": "89",
+"h": "poblacion-cm65-distrito-0401301-2011",
+"v": "d",
+"t": "claro",
+"cubre": "Padrón por distrito, primer año de la serie"
+},
+{
+"id": "90",
+"h": "poblacion-pob-eracis-ZD040134-2016",
+"v": "d",
+"t": "claro",
+"cubre": "Pirámide del Padrón en una zona ERACIS"
+},
+{
+"id": "91",
+"h": "poblacion-cm65-barrio-BA07-2012",
+"v": "m",
+"t": "oscuro",
+"cubre": "Pirámide del Padrón en un barrio, 390 px, tema oscuro"
+},
+{
+"id": "92",
+"h": "poblacion-pob-municipio-04029-2013",
+"v": "d",
+"t": "claro",
+"cubre": "Municipio sin pirámide del Padrón: Berja antes de la segregación de Balanegra"
+},
+{
+"id": "93",
+"h": "hogares-ecsol-seccion-0401301001-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Estado civil por sección, consulta a medida del Censo de 2021"
+},
+{
+"id": "94",
+"h": "hogares-hgmon-seccion-0490201001-2021",
+"v": "d",
+"t": "oscuro",
+"cubre": "Tipo de hogar con secciones suprimidas por el INE, tema oscuro"
+},
+{
+"id": "95",
+"h": "hogares-rdesp-municipio-04904-2021",
+"v": "m",
+"t": "claro",
+"cubre": "Residencia anterior en Balanegra: no procede, 390 px"
+},
+{
+"id": "96",
+"h": "hogares-ecviu-barrio-BA10-2021",
+"v": "m",
+"t": "oscuro",
+"cubre": "Estado civil en un barrio, 390 px, tema oscuro"
+},
+{
+"id": "97",
+"h": "estudios-octem-eracis-ZD040131-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Empleo temporal en zonas ERACIS, con secciones suprimidas"
+},
+{
+"id": "98",
+"h": "vivienda-va80-comarca-C06-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Año de construcción en comarcas, agregado propio con cobertura"
+},
+{
+"id": "99",
+"h": "ficha-rnp-eracis-ZD040131-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha de una zona ERACIS con dos agregados sin cobertura suficiente: la explicación baja de línea y la tabla cabe en su hueco"
+},
+{
+"id": "100",
+"h": "vulner-cdep-eracis-ZD040131-2026",
+"v": "d",
+"t": "claro",
+"cubre": "Tabla de las zonas ERACIS en escritorio, con sus textos largos"
+},
+{
+"id": "101",
+"h": "renta-rnp-seccion-0407901006-2024",
+"v": "t",
+"t": "claro",
+"cubre": "Ranking a media pantalla (960 px): la columna del valor cabe en la página"
+},
+{
+"id": "102",
+"h": "vulner-cdep-eracis-ZD040661-2026",
+"v": "t",
+"t": "oscuro",
+"cubre": "Zonas ERACIS a media pantalla, con nombres largos en el ranking"
+},
+{
+"id": "103",
+"h": "renta-rnp-barrio-BA10-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Barrio cuyo agregado es una cota (≤): fuera de tramos y de la ordenación, con aviso de cambio de régimen"
+},
+{
+"id": "104",
+"h": "renta-rnp-eracis-ZD040134-2024",
+"v": "d",
+"t": "oscuro",
+"cubre": "Zonas ERACIS con agregados que son cota en la clase extrema: trama, signo y empate de puestos, tema oscuro"
+},
+{
+"id": "105",
+"h": "empleo-iact-municipio-04049-2025",
+"v": "d",
+"t": "claro",
+"cubre": "Tasas de EPABRA por municipio: agregado propio con cotas en el extremo del mapa y del ranking"
+},
+{
+"id": "106",
+"h": "poblacion-thog-areass-A05-2016",
+"v": "m",
+"t": "oscuro",
+"cubre": "Agregado que es una cota superior (≥) en una media por hogar, 390 px, tema oscuro"
+},
+{
+"id": "107",
+"h": "ficha-rnp-barrio-BA10-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha e informe de un barrio con cotas en el agregado: las tablas caben en su hueco"
+}
+],
+"fixtures": [
+{
+"id": "F1",
+"h": "renta-rnp-seccion-0401301001-2024",
+"v": "d",
+"t": "claro",
+"cubre": "No procede en la unidad (fixture)",
+"fixture": {
+"f": "rnp",
+"l": "seccion",
+"c": "0401301001",
+"y": 2024,
+"motivo": "prueba del banco"
+}
+},
+{
+"id": "F2",
+"h": "renta-rnp-distrito-0401301-2024",
+"v": "m",
+"t": "oscuro",
+"cubre": "No procede en el mapa y el ranking (fixture)",
+"fixture": {
+"f": "rnp",
+"l": "distrito",
+"c": "0401302",
+"y": 2024,
+"motivo": "prueba del banco"
+}
+}
+]
+}
