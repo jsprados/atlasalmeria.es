@@ -1,5 +1,5 @@
 // Pruebas de los arreglos de la Auditoría 6 (25-12-2026). Cada una lleva el identificador del hallazgo que vigila, falla con la
-// versión anterior al arreglo (1.5.1; para H01, H12-SEN, H28, H29 y H31 a H35, la b863) y pasa con él. H11-DIR pasa también con la 1.5.1:
+// versión anterior al arreglo (1.5.1; para H01, H11-AMB, H12-SEN, H28, H29 y H31 a H35, la b863) y pasa con él. H11-DIR pasa también con la 1.5.1:
 // vigila que un arreglo no estropee lo que ya iba bien.
 // Uso: node auditoria6.mjs --dir ../.. [--solo H02,H03] [--out auditoria6.json]
 import fs from 'fs';
@@ -143,6 +143,15 @@ PRUEBAS['H11-DIR'] = { t: 'La dirección sigue a la vista tras cambiar los tramo
   for (let i = 0; i < CAMBIOS.length; i += 3) await Promise.all(CAMBIOS.slice(i, i + 3).map(caso));
   return r;
 } };
+
+// ---------- H11, ámbito: al pasar a un nivel que no tiene el ámbito elegido en el ranking, la vista vuelve a toda la provincia y la dirección lo dice.
+PRUEBAS['H11-AMB'] = { t: 'La dirección no nombra un ámbito del ranking que el nivel nuevo no tiene', f: async () => con('#renta-rnp-seccion-0401301001-2024~r=municipio.500', async p => {
+  const lee = () => p.evaluate(() => [decodeURIComponent(location.hash), '#' + H(), history.length]), [a, va, n] = await lee();
+  debe(a === va && a.endsWith('~r=municipio.500'), `al abrir, la dirección es «${a}» y la vista, «${va}»`);
+  await p.click('#lv button[data-k="provincia"]'); await p.waitForFunction(() => S.l === 'provincia'); await estable(p); const [b, vb, m] = await lee();
+  debe(b === vb && b.endsWith('~r=provincia.500'), `en la provincia, la dirección es «${b}» y la vista, «${vb}»`);
+  debe(m === n + 1, `el cambio de nivel añade ${m - n} entradas al historial y no 1`);
+  return { antes: a, despues: b }; }) };
 
 // ---------- H07: al abrir una vista, lo que ya se ve no se mueve
 // Suma de saltos (CLS) con la definición de web.dev: la peor ventana de hasta 5 s con menos de 1 s entre saltos; hasta 0,1 es «bueno».

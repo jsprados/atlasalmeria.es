@@ -165,7 +165,7 @@ function ranking(){
  // ámbitos del ranking: la raíz y cada nivel marcado «ranking» que contiene al ámbito ordenado y del que la unidad tiene clave
  // M07: del ámbito más pequeño al mayor (más unidades, más pequeño), con la provincia al final
  const amb=[];for(const l of ALL)if(LV[l].ranking&&LV[lv].contenido_en.includes(l)&&u[LV[l].clave])amb.push([l,`Su ${cto(l)}`]);amb.sort((a,b)=>kids(b[0]).length-kids(a[0]).length);amb.push([RAIZ,LV[RAIZ].corto]);
- if(!amb.some(a=>a[0]===S.a))S.a=RAIZ;
+ if(!amb.some(a=>a[0]===S.a)){S.a=RAIZ;marcaH(true)} // el nivel no tiene ese ámbito: la dirección deja de nombrarlo (H11, Auditoría 6)
  $('amb').innerHTML=fb?'':amb.map(([k,t])=>`<button class="ch" type="button" data-k="${k}" aria-pressed="${k===S.a}">${esc(t)}</button>`).join('');
  $('amb').onclick=e=>{const b=e.target.closest('button');if(b){const f=foco();S.a=b.dataset.k;ranking();marcaH();reFoco(f)}};
  const R=c=>recF(s.f,lv,c,S.y);
