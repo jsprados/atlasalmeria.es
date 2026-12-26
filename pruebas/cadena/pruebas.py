@@ -32,6 +32,7 @@ import actualiza  # noqa: E402
 import adrh  # noqa: E402
 import altas  # noqa: E402
 import censo  # noqa: E402
+import comprueba_enlaces as enlaces  # noqa: E402
 import ine  # noqa: E402
 import vigila_fuentes as vigila  # noqa: E402
 
@@ -334,6 +335,36 @@ class Vigilancia(unittest.TestCase):
         self.assertEqual(self.orden('--no-existe'), 3)
 
 
+class Enlaces(unittest.TestCase):
+    """Un enlace falla si su página no dice lo que tiene que decir las dos veces que se pide, y el aviso cuenta qué página ha llegado."""
+    BUENA = b'<html><head><title>Portal</title></head><body><h1>ARCIPRESTAZGOS</h1></body></html>'
+    MALA = b'<html><head><title>Un momento&hellip;</title></head><body><script>var arciprestazgo = 1</script></body></html>'
+
+    def pide(self, *respuestas, url='https://ejemplo.es/'):
+        cola = list(respuestas)
+        with mock.patch('urllib.request.urlopen', lambda *_, **__: Respuesta(cola.pop(0))), mock.patch('time.sleep'):
+            r = enlaces.comprueba(vigila.Red(), url, ['Arciprestazgo'])
+        return *r, len(cola)
+
+    def test_bien_a_la_primera(self):
+        self.assertEqual(self.pide(self.BUENA, self.MALA), ('bien', '', 1))
+
+    def test_bien_a_la_segunda_y_lo_dice(self):
+        estado, detalle, quedan = self.pide(self.MALA, self.BUENA)
+        self.assertEqual((estado, quedan), ('bien', 0))
+        self.assertIn('ha llegado «Un momento…»', detalle)
+
+    def test_mal_las_dos_veces(self):
+        estado, detalle, _ = self.pide(self.MALA, self.MALA)
+        self.assertEqual(estado, 'falla')
+        self.assertIn('no dice: Arciprestazgo; ha llegado «Un momento…»', detalle)
+
+    def test_otra_pagina_donde_iba_un_json(self):  # paraba el programa, y los demás enlaces se quedaban sin mirar
+        estado, detalle, _ = self.pide(self.MALA, self.MALA, url='https://ejemplo.es/badea/operaciones/consulta/anual/1?CodOper=b3')
+        self.assertEqual(estado, 'falla')
+        self.assertIn('ha llegado «Un momento…»', detalle)
+
+
 class Contornos(unittest.TestCase):
     """H01: el seccionado del INE da a algunos códigos el contorno de la sección vecina."""
     INSUMOS = os.path.join(REPO, 'construir', 'insumos')
@@ -392,6 +423,54 @@ class Contornos(unittest.TestCase):
         m = self.lee('datos', 'manifiesto.json')
         self.assertIn('2021c', m['geometria']['seccion'])
         self.assertEqual(vigila.ultimo_seccionado(m), 2026)
+
+
+class Licencias(unittest.TestCase):
+    """H33: los datos llevan una sola licencia, la misma en todas partes, y ninguna carpeta con código se queda sin la suya."""
+
+    def comprueba(self, fichero=None, antes='', despues='', carpeta=None):
+        """Errores E19 del comprobador en una copia de los metadatos con un texto cambiado o con una carpeta de código más."""
+        import comprueba_repositorio
+        errores = []
+        with tempfile.TemporaryDirectory() as d:
+            for n in ('CITATION.cff', '.zenodo.json', 'index.html', 'README.md'):
+                with open(os.path.join(REPO, n), encoding='utf-8') as f:
+                    t = f.read()
+                if n == fichero:
+                    self.assertEqual(t.count(antes), 1)
+                    t = t.replace(antes, despues)
+                with open(os.path.join(d, n), 'w', encoding='utf-8') as f:
+                    f.write(t)
+            if carpeta:
+                os.mkdir(os.path.join(d, carpeta))
+                open(os.path.join(d, carpeta, 'programa.py'), 'w').close()
+            comprueba_repositorio.licencias(d, lambda regla, fichero, detalle: errores.append(f'{fichero}: {detalle}'))
+        return errores
+
+    def test_dicen_lo_mismo(self):
+        import comprueba_repositorio
+        errores = []
+        comprueba_repositorio.licencias(REPO, lambda *e: errores.append(e))
+        self.assertEqual(errores, [])
+
+    def test_dos_licencias_en_la_cita(self):  # el formato las lee como «una u otra»
+        errores = self.comprueba('CITATION.cff', 'license: CC-BY-SA-4.0', 'license:\n  - CC-BY-SA-4.0\n  - MIT')
+        self.assertEqual(len(errores), 1)
+        self.assertIn('CITATION.cff, cc-by-sa-4.0 o mit', errores[0])
+
+    def test_otra_licencia_en_la_ficha_para_buscadores(self):
+        errores = self.comprueba('index.html', '"license": "https://creativecommons.org/licenses/by-sa/4.0/"', '"license": "https://creativecommons.org/licenses/by/4.0/"')
+        self.assertEqual(len(errores), 1)
+        self.assertIn('index.html (JSON-LD), cc-by-4.0', errores[0])
+
+    def test_una_carpeta_con_codigo_sin_licencia(self):
+        errores = self.comprueba(carpeta='nueva')
+        self.assertEqual([e.split(': ')[0] for e in errores], ['README.md', '.zenodo.json'])
+        self.assertTrue(all(e.endswith('nueva/') for e in errores), errores)
+
+    def test_readme_y_zenodo_nombran_lo_mismo(self):
+        errores = self.comprueba('.zenodo.json', 'pruebas/ y scripts/', 'scripts/')
+        self.assertEqual(errores, ['.zenodo.json: no dice qué licencia lleva el código de pruebas/'])
 
 
 if __name__ == '__main__':

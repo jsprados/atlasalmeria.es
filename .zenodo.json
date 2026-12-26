@@ -34,5 +34,5 @@
       "scheme": "url"
     }
   ],
-  "notes": "Datos, geometría, textos y documentación: CC BY-SA 4.0 Internacional desde la versión 1.2.0 (las versiones 1.0.0 y 1.1.0 se publicaron con CC BY-SA 3.0). Código (index.html, estilos.css, salida.css, js/, herramientas/ y scripts/): licencia MIT (LICENSE-CODIGO). Los datos de terceros conservan las condiciones de sus fuentes, indicadas en el README."
+  "notes": "Datos, geometría, textos y documentación: CC BY-SA 4.0 Internacional desde la versión 1.2.0 (las versiones 1.0.0 y 1.1.0 se publicaron con CC BY-SA 3.0). Código (index.html, estilos.css, salida.css, js/, construir/, herramientas/, pruebas/ y scripts/): licencia MIT (LICENSE-CODIGO). Los datos de terceros conservan las condiciones de sus fuentes, indicadas en el README."
 }

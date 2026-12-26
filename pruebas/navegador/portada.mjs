@@ -131,7 +131,8 @@ await Promise.all([
   }, { viewport: { width, height }, colorScheme: k % 2 ? 'dark' : 'light' })),
   // 7: el tema que fija el visor de Claude (data-theme) manda sobre el del sistema
   con('data-theme', async p => {
-    await p.goto(RAIZ); const im = async t => { await p.evaluate(t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }, t); await p.waitForTimeout(300); return p.evaluate(() => [document.getElementById('portada-mapa').currentSrc.split('/').pop(), getComputedStyle(document.body).backgroundColor]); };
+    await p.goto(RAIZ); const cargado = () => { const i = document.getElementById('portada-mapa'); return i.complete && i.currentSrc; };
+    const im = async t => { await p.evaluate(t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }, t); await p.waitForTimeout(300); await p.waitForFunction(cargado); return p.evaluate(() => [document.getElementById('portada-mapa').currentSrc.split('/').pop(), getComputedStyle(document.body).backgroundColor]); };
     r.tema = [await im('dark'), await im('light'), await im(null)];
     mal(r.tema[0][0] === 'portada-oscura.webp' && r.tema[1][0] === 'portada.webp' && r.tema[2][0] === 'portada.webp' && r.tema[0][1] !== r.tema[1][1], `data-theme no cambia el mapa y el fondo a la vez: ${JSON.stringify(r.tema)}`);
   }),

@@ -7,6 +7,8 @@ todas), para que falle también el enlace que responde pero ya lleva a otra pág
 - BADEA (IECA): las páginas se dibujan con JavaScript; se mira la respuesta de la que toman el título, la ficha de cada
   consulta o el índice de cada producto.
 - PDF: se lee el texto con pdftotext. Si no está instalado, solo se comprueba que es un PDF, y se dice.
+Si la respuesta no lo dice, se pide otra vez: hay servidores que contestan a ratos con una página de espera o de error sin
+decir que lo es. Si tampoco, falla, con el título de la página que ha llegado.
 
 Cada servidor se consulta de uno en uno, con la pausa de herramientas/vigila_fuentes.py; los servidores, a la vez.
 
@@ -17,6 +19,7 @@ Códigos de salida: 0 todos comprobados; 1 alguno falla; 2 ninguno falla, pero a
 servidor rechaza a los programas: 401, 403 y 429).
 """
 import argparse
+import contextlib
 import html
 import json
 import os
@@ -24,6 +27,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
@@ -32,6 +36,7 @@ from vigila_fuentes import DATOS, Red, ieca
 # lo que se pide en lugar de una página de BADEA: la ficha de una consulta o el índice de un producto
 BADEA = ((re.compile(r"/badea/operaciones/consulta/anual/(\d+)\?"), ieca.API + "consulta/metainfo/{}"),
          (re.compile(r"/badea/informe/anual\?.*\bidNode=(\d+)"), ieca.INDICE))
+ESPERA = 20  # segundos antes de pedir otra vez una página que ha respondido sin lo que tiene que decir
 
 
 def enlaces(reg: dict) -> dict:
@@ -58,13 +63,31 @@ def llano(t: str) -> str:
 
 
 def texto_pdf(cuerpo: bytes) -> str | None:
+    """El texto de un PDF, lo que se pueda leer de él si ha llegado cortado, o None si no hay con qué."""
     if not shutil.which("pdftotext"):
         return None
-    return subprocess.run(["pdftotext", "-", "-"], input=cuerpo, capture_output=True, check=True).stdout.decode("utf-8", "replace")
+    return subprocess.run(["pdftotext", "-", "-"], input=cuerpo, capture_output=True).stdout.decode("utf-8", "replace")
+
+
+def titulo(cuerpo: str) -> str:
+    """El título de la página que ha llegado o, si no tiene, cómo empieza su texto."""
+    m = re.search(r"<title[^>]*>([\s\S]*?)</title>", cuerpo, re.I)
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<(script|style)\b[\s\S]*?</\1>|<[^>]+>", " ", m.group(1) if m else cuerpo))).strip()
+    return f"ha llegado «{t[:80]}»" if t else "ha llegado una página sin texto"
 
 
 def comprueba(red: Red, url: str, frases: list[str]) -> tuple[str, str]:
-    """(estado, detalle): bien, falla o sin_respuesta."""
+    """(estado, detalle): bien, falla o sin_respuesta. La página que responde sin las frases se pide una segunda vez."""
+    estado, detalle = mira(red, url, frases)
+    if estado != "falla" or not detalle.startswith("no dice"):
+        return estado, detalle
+    time.sleep(ESPERA)
+    estado, otro = mira(red, url, frases)
+    return (estado, otro) if estado == "falla" else (estado, f"a la segunda ({otro or 'bien'}); la primera vez {detalle}")
+
+
+def mira(red: Red, url: str, frases: list[str]) -> tuple[str, str]:
+    """Abre la dirección una vez: (estado, detalle)."""
     pide = next((destino.format(m.group(1)) for patron, destino in BADEA if (m := patron.search(url))), url)
     try:
         _, cab, cuerpo = red.get(pide, intentos=2, tiempo=60)
@@ -77,11 +100,12 @@ def comprueba(red: Red, url: str, frases: list[str]) -> tuple[str, str]:
     else:
         juego = re.search(r"charset=([\w-]+)", cab.get("Content-Type", ""))
         t = cuerpo.decode(juego.group(1) if juego else "utf-8", "replace")
-        if pide != url:  # JSON con los acentos y las etiquetas escapados
-            t = json.dumps(json.loads(t), ensure_ascii=False)
-    t = llano(t)
-    faltan = [f for f in frases if llano(f) not in t]
-    return ("falla", "no dice: " + " | ".join(faltan)) if faltan else ("bien", "")
+        if pide != url:  # JSON con los acentos y las etiquetas escapados; si no lo es, ha llegado otra página
+            with contextlib.suppress(ValueError):
+                t = json.dumps(json.loads(t), ensure_ascii=False)
+    dice = llano(t)
+    faltan = [f for f in frases if llano(f) not in dice]
+    return ("falla", f"no dice: {' | '.join(faltan)}; {titulo(t)}") if faltan else ("bien", "")
 
 
 def incidencia_md(fallan: list) -> str:
