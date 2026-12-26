@@ -1,6 +1,6 @@
 {
  "descripcion": "Enlaces de las fuentes que muestra el pie de la página («Fuentes (clic para saber más)», js/fuentes.js). Cada enlace se pone sobre un fragmento literal («texto») del texto de su fuente, que sale de datos/manifiesto.json, de datos/unidades.json o, si ninguno de los dos la describe, del campo «pie» de este fichero. «dice» es lo que tiene que decir la página de destino: lo comprueba herramientas/comprueba_enlaces.py. Un enlace que no se ha podido abrir no se incluye.",
- "comprobado": "2026-12-23",
+ "comprobado": "2026-12-26",
  "tablas_ine": {
   "url": "https://www.ine.es/jaxiT3/Tabla.htm?t={tabla}",
   "titulos": {
@@ -43,6 +43,12 @@
   "adrh": {
    "enlaces": [
     {"texto": "Atlas de distribución de renta de los hogares (ADRH)", "url": "https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736177088&menu=resultados&idp=1254735976608", "dice": "Atlas de distribución de renta de los hogares"}
+   ],
+   "mas": [
+    {"rotulo": "Prestaciones por desempleo de 2020 y 2021, con las de los ERTE", "enlaces": [
+     {"texto": "metodología del INE, tabla A1.2 (PDF)", "url": "https://www.ine.es/metodologia/metodologia_adrh.pdf", "dice": ["Prestaciones por desempleo sujetas", "190.C"]},
+     {"texto": "Agencia Tributaria, estudio del colectivo en ERTE", "url": "https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/Publicaciones/sites/mercado/2020/docfea85ef806412a0a9ea032cc2125f9814dc9bb19.html", "dice": "Estudio colectivo ERTE"}
+    ]}
    ]
   },
   "censo": {

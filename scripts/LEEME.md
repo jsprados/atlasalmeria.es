@@ -47,6 +47,7 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 | `atlas-callejero` | Callejero del Censo Electoral del INE para «Buscar la sección de una calle» (`callejero.json`) |
 | `atlas-auditoria5` | Seccionados completos de 2011 a 2026: contornos, superficies sin simplificar y pertenencia anual a barrio, zona de la capital, zona ERACIS y arciprestazgo; alquiler desde 2011; Padrón continuo de 2011 a 2022; empleo, pensiones y nacionalidad por país del IECA dentro de la cadena; nombres de lugar. Lo que hace cada script, en su [`LEEME.md`](atlas-auditoria5/LEEME.md) |
 | `atlas-agregados-pendientes` | Revisión de lo que no se agregaba: viviendas de 2011 por municipio, población del Padrón de 2022 por edad, malla del grado de urbanización, europeas de 2024 por sección, textos de procedencia y control del mínimo de 100 personas en segregación. Lo que hace cada script, en su [`LEEME.md`](atlas-agregados-pendientes/LEEME.md) |
+| `atlas-auditoria6` | Contornos de sección que el seccionado del INE da a otro código entre 2011 y 2022: criterio, prueba con 281.775 portales situados, contraste con la malla de población y cartografías corregidas para las fuentes que siguen al código. Lo que hace cada script, en su [`LEEME.md`](atlas-auditoria6/LEEME.md) |
 
 `atlas-ieca/tests/test_badea.py` son las ocho pruebas del cliente BADEA contra la API real. Piden `pytest`, `PyYAML`, red y el catálogo de su fase: `config/ieca_consultas_p1.yaml`, copiado como `config/ieca_consultas.yaml`.
 

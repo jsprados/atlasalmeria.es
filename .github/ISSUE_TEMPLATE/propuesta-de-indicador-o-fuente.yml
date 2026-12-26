@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        El atlas solo incorpora datos publicados por un organismo oficial, con su tabla identificada y una licencia que permita redistribuirlos. Cada fuente nueva la aprueba el autor y pasa las mismas comprobaciones que las demás: casado con la geometría de su año, secreto estadístico respetado y cobertura a la vista. Las reglas están en [CONTRIBUTING](https://github.com/jsprados/almeria-por-secciones/blob/main/CONTRIBUTING.md#qué-reglas-cumple-un-dato-para-entrar).
+        El atlas solo incorpora datos publicados por un organismo oficial, con su tabla identificada y una licencia que permita redistribuirlos. Cada fuente nueva la aprueba el autor y pasa las mismas comprobaciones que las demás: casado con el seccionado que le corresponde, secreto estadístico respetado y cobertura a la vista. Las reglas están en [CONTRIBUTING](https://github.com/jsprados/atlasalmeria.es/blob/main/CONTRIBUTING.md#qué-reglas-cumple-un-dato-para-entrar).
 
         Esta incidencia es pública: no escribas datos personales.
   - type: input

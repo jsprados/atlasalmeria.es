@@ -52,7 +52,7 @@ function bw(lv){const z=map?map.getZoom():9,s=LV[lv]?.trazo==='fino';return z>=1
 function reEdge(){if(!lay||!lay.eachLayer||!map||!map.hasLayer(lay))return;const lv=lvx(S.l);lay.eachLayer(l=>{if(!l.feature||l.options.color===SELC)return;l.setStyle({color:edge(),weight:bw(lv)})})}
 function showLabs(){if(!labs||!map)return;const z=map.getZoom()>=9.75;if(z&&!map.hasLayer(labs))labs.addTo(map);if(!z&&map.hasLayer(labs))map.removeLayer(labs)}
 // nombre de cada capa en los avisos de carga: el del registro y, en las anuales, el año de su seccionado
-const CAPA={};for(const n of NIV){if(n.geometria?.anual)for(const [y,x] of Object.entries(M.geometria[n.id]||{}))CAPA[x.fichero]=`${n.geometria.capa} de ${y}`;else if(
+const CAPA={};for(const n of NIV){if(n.geometria?.anual)for(const [y,x] of Object.entries(M.geometria[n.id]||{}))CAPA[x.fichero]=`${n.geometria.capa} de ${y.slice(0,4)}`;else if(
  n.geometria&&M.geometria[n.id])CAPA[M.geometria[n.id].fichero]=n.geometria.capa}
 const capa=f=>CAPA[f]||f;
 // T02: las capas anuales de sección y distrito salen de un almacén de polígonos únicos (manifiesto.almacen_geometria);
@@ -73,7 +73,7 @@ async function locator(){
  true});l.on('click',()=>{S.c=f.properties.c;S.l=lv;go()})}}).addTo(map);
  await context();if(g!==GEN)return;SELC=css('--acc');let sel=null;lay.eachLayer(l=>{const c=l.feature.properties.c;if(S.c===RC||c===S.c){l.setStyle({fillColor:SELC,
  fillOpacity:.8,color:SELC,weight:1.5});sel=sel?sel.extend(l.getBounds()):l.getBounds()}});
- map.fitBounds(lay.getBounds(),{padding:[8,8]});if(sel&&S.c!==RC)setTimeout(()=>(QUIETO()?map.fitBounds(sel,{maxZoom:12,padding:[40,40],animate:false}):map.flyToBounds(sel,{maxZoom:12,padding:[40,40],duration:.6})),150);
+ map.fitBounds(lay.getBounds(),{padding:[8,8]});if(sel&&S.c!==RC)setTimeout(()=>{if(map===m0)QUIETO()?map.fitBounds(sel,{maxZoom:12,padding:[40,40],animate:false}):map.flyToBounds(sel,{maxZoom:12,padding:[40,40],duration:.6})},150);
 }
 // P04-clasificacion-inicio
 // Clasificación del mapa (P04: H04, H05 y parte de H16). Bloque sin dependencias de la página: scripts/comprobar_clases.cjs
@@ -187,6 +187,14 @@ function tmPanel(k,E,v,F){const el=$('tramos');if(!el)return;if(E==='categorica'
 // P04: valores publicados que clasifica el mapa (los mismos que tomaba breaks(): estado «dato» y valor no nulo), de uno o varios periodos
 function valoresMapa(f,lv,ys){const D=cache['d:'+f],v=[];for(const y of ys){const i=D.ids.indexOf(String(y));for(const a of Object.values(D.valores[lv]||{}))if(a[i]&&a[
  i][1]==='dato'&&a[i][0]!=null)v.push(a[i][0])}return v}
+// H31: en un porcentaje sobre la población, si alguna clase mide menos de una o dos personas de la unidad mediana, unidades con las mismas
+// personas del grupo salen con colores distintos solo por su tamaño. Se avisa; los cortes no se tocan
+const SOBREP=new Set(['ext','m18','cnx','cm15','cm65','cmar','cafr','cnoe','cneu','cnaf','cnam','cnas','clr','cl1120','cl0110','cla01','clsv']);
+function avisoPersonas(k,s,lv,rs){
+ if(!brk||brk.cortes.length<2||IND[k].u!=='% de la población'&&!SOBREP.has(k))return '';
+ const P=rs.filter(([r,p])=>st(r)==='ok'&&st(p)==='ok'&&p[0]>0).map(x=>x[1][0]).sort((a,b)=>a-b),n=P.length,m=n?(P[(n-1)>>1]+P[n>>1])/2:0;if(!m)return '';
+ const w=Math.min(...brk.cortes.slice(1).map((c,i)=>c-brk.cortes[i]))*m/100;if(w>=2)return '';
+ return `Grupo pequeño: en una unidad de ${nf(Math.round(m))} habitantes, la mediana de las dibujadas, ${w<1?'una persona más o menos basta':'dos personas más o menos bastan'} para cambiar de color en alguna clase. Dos unidades con las mismas personas de este grupo pueden verse distintas solo porque una tiene más habitantes.`}
 async function thematic(k){
  const g=GEN,I=IND[k],lv=effLv();await loadInd(k);await LEAF;if(g!==GEN)return;const s=srcFor(I,lv,S.y);
  const E=escala(s),sy=srcYears(s,lv),fixed=E!=='categorica'&&CL==='fija'&&sy.length>1,bys=fixed?sy:[S.y];
@@ -220,8 +228,8 @@ async function thematic(k){
  opacity:1,fill:false}}).addTo(map)}
  map.fitBounds(sinL?lay.getBounds().extend(sinL.getBounds()):lay.getBounds(),{padding:[8,8]});let found=!!S.fb;
  // el acento queda para la unidad elegida
- lay.eachLayer(l=>{if(l.feature.properties.c===S.c){found=true;l.setStyle({color:SELC,weight:3,opacity:1});l.bringToFront();if(LV[lv].acercar)setTimeout(()=>
- (QUIETO()?map.fitBounds(l.getBounds(),{maxZoom:13,padding:[60,60],animate:false}):map.flyToBounds(l.getBounds(),{maxZoom:13,padding:[60,60],duration:.6})),150)}});
+ lay.eachLayer(l=>{if(l.feature.properties.c===S.c){found=true;l.setStyle({color:SELC,weight:3,opacity:1});l.bringToFront();if(LV[lv].acercar)setTimeout(()=>{if(g===GEN)
+ QUIETO()?map.fitBounds(l.getBounds(),{maxZoom:13,padding:[60,60],animate:false}):map.flyToBounds(l.getBounds(),{maxZoom:13,padding:[60,60],duration:.6})},150)}});
  const pan=css('--pan'),ink=css('--ink'),na=css('--na');let h,ok;
  if(E==='categorica'){
   // P04: leyenda de categorías en el orden del fichero, solo las que aparecen, con su recuento; el resto, en «otras»; los empates, aparte
@@ -246,9 +254,10 @@ async function thematic(k){
  h+=`<li><span></span><b>Unidades dibujadas</b><small>${codes.length}</small></li>`;
  $('leg').innerHTML=h;
  if($('legav')){const av=E!=='categorica'?avisoD2(X.hay!=null?X:extremos(s.f,lv,S.y),I,cotDe(s,lv)):'';$('legav').textContent=av;$('legav').hidden=!av}
+ if($('legpa')){const av=avisoPersonas(k,s,lv,codes.map(c=>[R(c),pobR(s,lv,c,S.y)]));$('legpa').textContent=av;$('legpa').hidden=!av}
  // cobertura: lo que no procede no cuenta como falta de dato
- const gy=geoYear(s,lv,S.y),den=codes.length-n.np,cob=den?`${ok} de ${den} (${nf(100*ok/den,1)} %)`:'0',npT=n.np?`; no procede en ${n.np}`:'';
- $('legm').innerHTML=`${esc(s.fu+tabT(s)+orT(s,lv))}${gy?`, seccionado de ${gy}`:''}. Con valor: ${cob}${npT}.${found||S.c===RC?'':` ${esc(nm(S.c))} no figura en el seccionado de este año.`}${E!==`categorica`&&sy.length>1?`<label class="lbl" for="cl" style="margin-top:6px">Tramos</label><select id="cl"><option value="anio"${CL===`anio`?` selected`:''}>Quintiles del ${esAnio(S.y)?'año':`periodo`} elegido</option><option value="fija"${CL===`fija`?` selected`:''}>Tramos fijos ${perC(sy[0])}-${perC(sy[sy.length-1])}, para comparar ${todosAnios(sy)?`años`:`periodos`}</option></select>`:''}`;
+ const gy=geoYear(s,lv,S.y),gyT=gy?`, ${seccT(s,lv,S.y)}`:'',den=codes.length-n.np,cob=den?`${ok} de ${den} (${nf(100*ok/den,1)} %)`:'0',npT=n.np?`; no procede en ${n.np}`:'';
+ $('legm').innerHTML=`${esc(s.fu+tabT(s)+orT(s,lv))}${gyT}${conCorr(s,lv,S.y)?AY('g:contorno_corregido','Contorno corregido'):''}. Con valor: ${cob}${npT}.${found||S.c===RC?'':` ${esc(nm(S.c))} no figura en el seccionado de este año.`}${E!==`categorica`&&sy.length>1?`<label class="lbl" for="cl" style="margin-top:6px">Tramos</label><select id="cl"><option value="anio"${CL===`anio`?` selected`:''}>Quintiles del ${esAnio(S.y)?'año':`periodo`} elegido</option><option value="fija"${CL===`fija`?` selected`:''}>Tramos fijos ${perC(sy[0])}-${perC(sy[sy.length-1])}, para comparar ${todosAnios(sy)?`años`:`periodos`}</option></select>`:''}`;
  if($('cl'))$('cl').onchange=e=>{const f=foco();CL=e.target.value;thematic(k).then(()=>reFoco(f))};
  tmPanel(k,E,VM,I.f);
  const perT=bys.length>1?`de ${esc(perC(bys[0]))} a ${esc(perC(bys[bys.length-1]))}`:`en ${esc(perC(bys[0]))}`,fijT=bys.length>1?`; tramos fijos, iguales para todos los años de esta fuente`:'',nv=brk?(brk.n===1?`el único valor publicado ${perT} en este ámbito${fijT}`:`los ${nf(brk.n)} valores publicados ${perT} en este ámbito${fijT}`):'';
@@ -268,10 +277,10 @@ async function thematic(k){
  const escT=E==='divergente'?`Escala divergente: ocre para los valores negativos y azul para los positivos, con un gris neutro en 0; cuanto mayor la diferencia, más contraste con el fondo, en tema claro y oscuro.`
   :E==='categorica'?'Cada categoría lleva color y trama propios, así que se distinguen también en gris; todas contrastan al menos 3:1 con el fondo, en tema claro y oscuro.'
   :'Escala de un solo tono: cuanto más alto el valor, más contraste con el fondo, en tema claro y oscuro.';
- if($('calc-m'))$('calc-m').innerHTML=`<p><b>Mapa.</b> ${esc(I.t)} (${esc(I.u)}), ${esc(min(LVN[lv]))}, ${esc(perC(S.y))}. Fuente: ${esc(s.fu+tabT(s)+orT(s,lv))}${gy?`, seccionado de ${gy}${s.g===`censo`&&String(gy)!==S.y&&M.fuentes.censo.casado[lv]?.[S.y]?.codigos_identicos?` (códigos idénticos a los de ${esc(perC(S.y))})`:''}`:''}. Cobertura: ${den?`${ok} de ${den} con valor (${nf(100*ok/den,1)} %)`:`ninguna unidad con valor`}${npT}${S.fb?`, ${esc(PL[lv])} de ${esc(nm(S.c))}`:''}. Clasificación: ${clasT}. ${may([n.t[0]||n.t[U1]?`las cotas ${cotDe(s,lv)} que superan la comprobación de extremos van en su clase extrema, con trama; `:'',n.ci||n.cs?`las cotas ${cotDe(s,lv)} que no superan esa comprobación, `:'',`los ocultos, los no calculables y los que no tienen dato van aparte, en gris con trama de guiones`].join(''))}${n.np?`; lo que no procede, aparte y con aspas, porque no es un valor ni un 0`:''}. ${escT} <span id="fnota">${fNota()}</span></p>`;
+ if($('calc-m'))$('calc-m').innerHTML=`<p><b>Mapa.</b> ${esc(I.t)} (${esc(I.u)}), ${esc(min(LVN[lv]))}, ${esc(perC(S.y))}. Fuente: ${esc(s.fu+tabT(s)+orT(s,lv))}${gyT}${s.g===`censo`&&String(gy)!==S.y&&M.fuentes.censo.casado[lv]?.[S.y]?.codigos_identicos?` (códigos idénticos a los de ${esc(perC(S.y))})`:''}. Cobertura: ${den?`${ok} de ${den} con valor (${nf(100*ok/den,1)} %)`:`ninguna unidad con valor`}${npT}${S.fb?`, ${esc(PL[lv])} de ${esc(nm(S.c))}`:''}. Clasificación: ${clasT}. ${may([n.t[0]||n.t[U1]?`las cotas ${cotDe(s,lv)} que superan la comprobación de extremos van en su clase extrema, con trama; `:'',n.ci||n.cs?`las cotas ${cotDe(s,lv)} que no superan esa comprobación, `:'',`los ocultos, los no calculables y los que no tienen dato van aparte, en gris con trama de guiones`].join(''))}${n.np?`; lo que no procede, aparte y con aspas, porque no es un valor ni un 0`:''}. ${escT} <span id="fnota">${fNota()}</span></p>`;
  // P16: filas de «Ver como tabla» (verTabla, js/tabla.js), las mismas unidades, estados y tramos que el mapa y la leyenda
  const QN={ot:'Otras categorías',em:'Empate'},QO=q=>q==='ot'?9:q==='em'?10:q;
- MTAB={t:`${I.t} por ${min(LVN[lv])}${S.fb?` de ${nm(S.c)}`:''}, ${perC(S.y)}`,u:I.u,fu:s.fu+tabT(s)+orT(s,lv)+(gy?`, seccionado de ${gy}`:''),clas:clasT,cat:E==='categorica',lv,
+ MTAB={t:`${I.t} por ${min(LVN[lv])}${S.fb?` de ${nm(S.c)}`:''}, ${perC(S.y)}`,u:I.u,fu:s.fu+tabT(s)+orT(s,lv)+gyT,clas:clasT,cat:E==='categorica',lv,
   sel:S.c,filas:codes.map(c=>{const r=R(c),x=st(r),e=xc(r),b=x==='nd'&&!!bajaCob(s.f,lv,c,S.y);let t,o,sw,v=null;
   if(E==='categorica'){if(x==='ok'){const q=ran(r[0]);t=q==='ot'||q==='em'?QN[q]:CAT[q-1].nombre;o=QO(q);sw=swP('pk'+q);v=POS[r[0]]??99}}
   else if(x==='ok'){const i=cls(r[0]);t=lab(i);o=i;sw=`<span class="sw" style="background:${TON[i]}"></span>`;v=r[0]}

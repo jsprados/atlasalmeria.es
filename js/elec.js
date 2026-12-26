@@ -50,8 +50,11 @@ let EBUILT=null;const ERES={};
 // H12 (auditoría 6): recuentos de origen con más votantes que electores, por convocatoria y nivel. Se publican como vienen y la vista lo dice
 const EMAS={};
 const masVotantes=()=>['epar','eabs','ecen'].includes(S.i)?(EMAS[S.y]?.[effLv()]||[]).map(([c,v,n])=>`El recuento de la fuente da más votantes (${nf(v)}) que electores (${nf(n)}) ${deUnidad(c).replace(/^del /,'en el ').replace(/^de /,'en ')}, así que su participación pasa del 100 % y su abstención sale negativa. Es la cifra de origen, sin corregir, y con ella ocupa su puesto en el ranking.`):[];
+// y las unidades en que la participación en el Senado y en el Congreso, el mismo día y con el mismo censo, difiere en más de 5 puntos: alguno de los dos recuentos de origen falla
+const EDIF={};
+const senadoCongreso=()=>{const L=['epar','eabs'].includes(S.i)?EDIF[S.y]?.[effLv()]||[]:[];return L.length?[`En ${L.length===1?`${uno(effLv())} ${cto(effLv())}`:`${L.length} ${PL[effLv()]}`}, la participación en el Senado y en el Congreso, el mismo día y con el mismo censo, difiere en más de 5 puntos: ${lista(L.map(([c,a,b],i)=>`${nm(c)} (${i?`${nf(a)} y ${nf(b)}`:`${nf(a)} votantes al Senado y ${nf(b)} al Congreso`})`))}. Son los recuentos de la fuente, sin corregir.`]:[]};
 // v1.1: una convocatoria con resultado provisional lleva aviso visible en el bloque (calc lo muestra en #av1)
-const avisoElec=()=>{const r=ERES[S.y],fa=EFAM.find(f=>'ep'+f.id===S.i),e=fa?.estados?.[S.y],t=masVotantes();
+const avisoElec=()=>{const r=ERES[S.y],fa=EFAM.find(f=>'ep'+f.id===S.i),e=fa?.estados?.[S.y],t=[...masVotantes(),...senadoCongreso()];
  if(r&&r.estado==='sin_cuadre_oficial')t.push('Resultado del SIEL pendiente de contrastar con el resultado oficial publicado en el BOJA.');
  if(r&&r.estado==='provisional')t.push(`Resultado provisional (${r.fuente}, ${fechas([r.fecha])}): se sustituirá por el definitivo cuando se publique.`);
  if(e&&e.estado==='en_resto')t.push(`En ${perL(S.y)} ${e.nota}.`);return t.join(' ')};
@@ -88,6 +91,10 @@ async function elecBuild(){
  CV.forEach((D,i)=>{for(const [lv,m] of Object.entries(D.no_procede||{}))for(const [c,mot] of Object.entries(m))for(const k of Object.keys(out)){const V=out[k].valores[lv]??={};
   (V[c]??=ECONV.map(()=>[null,'sin_dato']))[i]=[null,'no_procede',mot]}});
  for(const [k,D] of Object.entries(out)){D.ids=ECONV.slice();cache['d:'+k]=D}
+ ECONV.forEach((id,i)=>{const j=id[0]==='s'?ECONV.indexOf('g'+id.slice(1)):-1;if(j<0)return;const q=(D,lv,c,k)=>D.valores[lv]?.[c]?.[D.campos.indexOf(k)];
+  for(const lv of Object.keys(CV[i].valores))for(const c of Object.keys(CV[i].valores[lv])){const n=q(CV[i],lv,c,'censo'),a=q(CV[i],lv,c,'votantes'),b=q(CV[j],lv,c,'votantes');
+   if(n>0&&n===q(CV[j],lv,c,'censo')&&Math.abs(a-b)>.05*n)((EDIF[id]??={})[lv]??=[]).push([c,a,b])}
+  for(const L of Object.values(EDIF[id]||{}))L.sort((x,y)=>Math.abs(y[1]-y[2])-Math.abs(x[1]-x[2]))});
  CV.forEach((D,i)=>{ERES[ECONV[i]]=D.convocatoria?.resultado||null});
  return EBUILT=out}
 // los ficheros electorales son virtuales: loadF los construye desde las convocatorias
@@ -95,5 +102,5 @@ async function elecBuild(){
 // ---------- método: procedencia, correcciones, secciones comparativas y CERA, desde el manifiesto
 function metodoElec(){
  if(!EL)return '';
- const cv=EL.convocatorias.map(c=>`${esc(may(perL(c.id)))}: ${esc(c.fuente_fichero)} (aportado el ${esc(fechas([c.aportado]))}), casado con el seccionado de ${esc(c.seccionado)}; ${esc(c.casado_txt)}`);
+ const cv=EL.convocatorias.map(c=>`${esc(may(perL(c.id)))}: ${esc(c.fuente_fichero)} (aportado el ${esc(fechas([c.aportado]))}), casado con el ${esc(seccT({g:'elec'},BASEN,c.id)||`seccionado de ${c.seccionado}`)}; ${esc(c.casado_txt)}`);
  return `<section id="m-elec" aria-labelledby="h-m-elec"><h3 id="h-m-elec" tabindex="-1">Elecciones: recuentos oficiales por mesa, sumados por sección y por ámbito</h3><p>${esc(EL.fuente)}. Convocatorias cargadas:</p><ul class="mlist">${cv.map(x=>`<li>${x}.</li>`).join('')}</ul><p>${EL.notas.map(esc).join(' ')}</p><p>Candidaturas comparadas entre convocatorias por familia:</p><ul class="mlist">${EFAM.map(fa=>`<li><b>${esc(fa.sigla)}</b>: ${esc([...fa.nombres.map(x=>`${x.nombre}, ${perC(x.conv)}`),...Object.entries(fa.estados||{}).map(([cv,e])=>`${perC(cv)}: ${e.nota}`)].join('; '))}.</li>`).join('')}</ul><p>Una candidatura que no concurrió a una convocatoria figura como «no concurrió», nunca como 0.</p><p>Base pequeña electoral: unidades de menos de ${nf(BASE)} electores en el censo de la convocatoria, con marca y filtro como en los demás bloques. Los datos describen secciones, no votantes: no permiten inferir el voto de ninguna persona ni de ningún grupo.</p></section>`}

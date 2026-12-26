@@ -78,6 +78,7 @@ El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con fiche
 | `adrh.py`, `derivados.py` | ADRH y sus derivados (rrh, bpn, bps) |
 | `censo.py`, `censo_seccion.py` | Censo Anual: población y los demás bloques; perfil demográfico |
 | `padron.py` | Padrón continuo, 2011-2022, con las fórmulas del Censo Anual, y su distancia con el Censo en 2021 |
+| `contornos.py` | Qué cartografía le toca a cada fuente: la del INE a las que asignan la población por el contorno de la sección, y la corregida («2016c») a las que la asignan por el código. Pasa la población de un código a un contorno, y al revés, en las secciones corregidas |
 | `densidad.py` | den, cden y pdden, con la superficie de cada seccionado: en barrios, zonas de la capital y zonas ERACIS, la de sus secciones enteras |
 | `trayectoria.py` | Índice propio de nivel y trayectoria, en todos los niveles |
 | `ipva.py`, `serpavi.py`, `turisticas.py`, `ieca.py` | Las fuentes que van aparte. `ieca.py --fuente epabra --anios 2016-2025 --descargar --crudos <carpeta>` comprueba además que años ya cargados se rehacen sin diferencias |
@@ -102,7 +103,8 @@ No salen de las tablas; la cadena los lee del repositorio.
 | `datos/manifiesto.json` | Seccionado con el que casa cada año de cada fuente | La cadena, al dar de alta un año |
 | `geo/seccion_anual.json`, `geo/distrito_anual.json`, `geo/seccion_2026.json` | Códigos y contornos de cada seccionado cargado (2011 a 2024 y 2026) | `scripts/atlas-auditoria5/geometria_anual.py` |
 | `insumos/territorio_anual.json` | Por seccionado, las secciones que componen cada barrio, zona de la capital, zona ERACIS, centro de servicios sociales y arciprestazgo partido; las que cruzan un límite, con la población que queda a cada lado, y la equivalencia de cada sección con las de 2026 | `scripts/atlas-auditoria5/territorio_anual.py` |
-| `insumos/superficies.json` | Superficie de secciones y distritos en cada seccionado, sin simplificar | `scripts/atlas-auditoria5/superficies.py` |
+| `insumos/superficies.json` | Superficie de secciones y distritos en cada seccionado, sin simplificar | `scripts/atlas-auditoria5/superficies.py`; la de las cartografías corregidas, `scripts/atlas-auditoria6/contornos_corregidos.py` |
+| `insumos/contornos_corregidos.json` | Secciones a las que un seccionado del INE da el contorno de otra, de dónde sale el suyo, la prueba con los portales y qué fuentes usan la cartografía corregida | `scripts/atlas-auditoria6/` |
 | `insumos/contorno_2016_2026.json` | Superficie común de cada unidad de 2026 con la de 2016 | `scripts/atlas-auditoria5/contorno_2016_2026.py` |
 | `insumos/asignacion_capital_p07.json` | Secciones de los cuatro centros de servicios sociales de la capital, con su peso de superficie, y su validez por seccionado (fuente: Ayuntamiento de Almería) | Fase P07 |
 | `insumos/padron_grupos.json` | Población por sexo y grupos quinquenales de edad de cada sección en el Padrón de 2022, el año que no está en `datos/perfil_padron.json` | `scripts/atlas-agregados-pendientes/padron_grupos.py` |
@@ -118,10 +120,11 @@ El INE publica un seccionado cada año y la vigilancia avisa cuando está. Las s
 
 1. `geometria_anual.py CARPETA . AÑO`: añade el año a `geo/` y al manifiesto.
 2. `superficies.py CARPETA construir/insumos/superficies.json AÑO`.
-3. `territorio_anual.py CARPETA . 2026 AÑO`: dice qué barrios y zonas se siguen componiendo con secciones enteras y, si alguna cruza un límite, a qué unidad va y cuánta población queda del otro lado. Conserva los años ya calculados, salvo que haya cambiado una delimitación o el seccionado de referencia: entonces pide pasarlos todos.
-4. `python3 construir/todo.py …`: los años que esperaban ese seccionado entran con su propio casado.
+3. `contornos_corregidos.py` y `prueba_portales.py`, de `scripts/atlas-auditoria6/` (uso y ficheros que necesitan, en su [`LEEME.md`](../scripts/atlas-auditoria6/LEEME.md)): sitúan los portales de cada sección y dicen si el seccionado nuevo pone algún contorno donde no es o arregla uno anterior. Un caso nuevo se añade a mano, con su motivo. Sin esos ficheros, el comprobador (regla E18) avisa al menos de las superficies que saltan.
+4. `territorio_anual.py CARPETA . 2026 2011 2012 … AÑO`, con todos los años, porque cada seccionado se calcula con el siguiente. Dice qué barrios y zonas se siguen componiendo con secciones enteras y, si alguna cruza un límite, a qué unidad va y cuánta población queda del otro lado. Necesita la población por secciones del año nuevo: la del Censo Anual.
+5. `python3 construir/todo.py …`: los años que esperaban ese seccionado entran con su propio casado.
 
-Los tres scripts están en `scripts/atlas-auditoria5/`. Si además el seccionado nuevo pasa a ser el de referencia del mapa, hay que rehacer `datos/unidades.json` (asignación de las secciones nuevas a barrio, zona de servicios sociales, zona ERACIS y arciprestazgo), los cambios de contorno (`scripts/atlas-series-robustas`) y el callejero (`scripts/atlas-callejero/genera_callejero.py`). Esa asignación es una decisión, no un cálculo.
+Los scripts de los pasos 1, 2 y 4 están en `scripts/atlas-auditoria5/`. Si además el seccionado nuevo pasa a ser el de referencia del mapa, hay que rehacer `datos/unidades.json` (asignación de las secciones nuevas a barrio, zona de servicios sociales, zona ERACIS y arciprestazgo), los cambios de contorno (`scripts/atlas-series-robustas`) y el callejero (`scripts/atlas-callejero/genera_callejero.py`). Esa asignación es una decisión, no un cálculo.
 
 ## Lo que no cubre
 

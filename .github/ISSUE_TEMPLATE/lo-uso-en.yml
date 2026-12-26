@@ -7,7 +7,7 @@ body:
       value: |
         Saber dónde se usa el atlas ayuda a mantenerlo y a decidir qué mejorar. Esta incidencia es pública: escribe solo lo que quieras que se lea y no incluyas datos personales de otras personas.
 
-        Si publicas algo con datos del atlas, cítalo con los metadatos de [CITATION.cff](https://github.com/jsprados/almeria-por-secciones/blob/main/CITATION.cff) o el botón *Cite this repository*.
+        Si publicas algo con datos del atlas, cítalo con los metadatos de [CITATION.cff](https://github.com/jsprados/atlasalmeria.es/blob/main/CITATION.cff) o el botón *Cite this repository*.
   - type: dropdown
     id: ambito
     attributes:

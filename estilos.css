@@ -4,7 +4,7 @@
    COLOUR and TYPE: piedra y tinta; escala azul de un solo tono; diferencias en ocre y azul con neutro en 0; categorías con color y trama propios; ladrillo solo para la unidad elegida y el foco; pirámide en azul y ocre; Schibsted Grotesk
    LAYOUT: barra territorial fija, frase de hallazgo, fila de KPI, mapa y ranking en dos columnas, detalle plegado */
 :root{color-scheme:light dark;
- --bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#f1ede7);--mute:light-dark(#5c5650,#a9a298);--line:light-dark(#cfc9c1,#3a3530);
+ --bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#f1ede7);--mute:light-dark(#5c5650,#a9a298);--line:light-dark(#cfc9c1,#3a3530);--bor:#7d766d;/* borde de los campos: 3 a 1 o más con lo de fuera y lo de dentro, en los dos temas (H35, auditoría 6) */
  --acc:light-dark(#c8371e,#ff7a5c);
  --na:light-dark(#b9b3aa,#4a443e);--mar:light-dark(#f4f2ee,#1d1a17);
  --r0:light-dark(#deebf7,#17324d);--r1:light-dark(#a9cbe6,#1f5a8f);--r2:light-dark(#6aa3d0,#3a83c4);--r3:light-dark(#2f6fae,#7fb4e3);--r4:light-dark(#0b3f7a,#cfe6fa);
@@ -48,7 +48,7 @@ button.ch[aria-pressed=true]{background:var(--ink);color:var(--pan);border-color
 button.ch[aria-disabled=true]{color:var(--mute);border-style:dashed;cursor:help}
 button.ch[aria-pressed=true][aria-disabled=true]{color:var(--pan);border-color:var(--mute)}
 #lvo{width:11.5em;min-height:44px;font-size:15px;padding:4px 8px}#lvo.on{border:2px solid var(--ink);font-weight:600}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 10px;width:100%}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--bor);border-radius:6px;min-height:44px;padding:6px 10px;width:100%}
 .srch{flex:1 1 300px;max-width:560px}
 .cbx{position:relative}
 /* P15: selector de unidad; el campo deja de parecer inactivo y lleva botón de despliegue */
@@ -214,7 +214,7 @@ footer{padding-top:8px;padding-bottom:16px}footer p{margin:0;max-width:110ch;fon
 @media(min-width:1200px){#fuel{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#fuel section{max-width:none}#fuel section:first-child ul{columns:2;column-gap:36px}}
 #fuel h2{margin:0 0 4px;font-size:12px;line-height:inherit;color:var(--ink)}#fuel p{max-width:none;font-size:12px}
 #fuel ul{margin:0;padding-left:1em;list-style-type:'- '}#fuel li{margin:0 0 6px;break-inside:avoid}#fuel b{color:var(--ink)}
-#fuel a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:2px}
+#fuel a,#evhito a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:2px}
 #fuel button.lnk{min-height:0;display:inline;font-weight:400;line-height:inherit;color:var(--ink);text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:2px}
 @media(pointer:coarse){#fuentes{line-height:2}}
 
@@ -260,9 +260,11 @@ button.mpl[aria-expanded="true"]::before{transform:rotate(90deg)}
 button.mpl:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .mcuerpo{padding:0 0 12px 15px}
 @media (prefers-reduced-motion:reduce){button.mpl::before{transition:none}}
-@media print{.mcuerpo[hidden]{display:block!important}.mtool,button.mpl::before{display:none}}
+@media print{.mcuerpo[hidden]{display:block!important}.mtool,button.mpl::before{display:none}
+/* H34 (auditoría 6): la tabla de fuentes son tres de cada cuatro páginas de Método; plegada, en su lugar sale esta línea */
+#m-tabla-c[hidden]>*{display:none}#m-tabla-c[hidden]::before{content:"Esta tabla, con todos los indicadores, ocupa unas 180 páginas: solo se imprime si está desplegada."}}
 .mlist{margin:4px 0 12px;padding-left:1.2em}.mlist li{margin:2px 0}
-.cmpv{margin:6px 0 10px}.cmpf{display:flex;gap:6px;flex-wrap:wrap}.cmpf input{font:inherit;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--pan);color:var(--ink);flex:1 1 16em;max-width:28em}
+.cmpv{margin:6px 0 10px}.cmpf{display:flex;gap:6px;flex-wrap:wrap}.cmpf input{font:inherit;min-height:44px;padding:0 10px;border:1px solid var(--bor);border-radius:6px;background:var(--pan);color:var(--ink);flex:1 1 16em;max-width:28em}
 
 /* P7 (auditoría 2): señal de desplazamiento en la tira de pestañas */
 nav.tabs{position:relative}
@@ -270,7 +272,7 @@ nav.tabs.mas-d{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px
 nav.tabs.mas-i{-webkit-mask-image:linear-gradient(to right,transparent,#000 48px);mask-image:linear-gradient(to right,transparent,#000 48px)}
 nav.tabs.mas-i.mas-d{-webkit-mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
 /* P8: cuadro de texto de la tabla cuando el portapapeles no está disponible */
-textarea.cpx{display:block;width:100%;margin:8px 0 0;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre;overflow:auto}
+textarea.cpx{display:block;width:100%;margin:8px 0 0;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--bor);border-radius:6px;padding:8px;white-space:pre;overflow:auto}
 textarea.cpx:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 /* P10: la cabecera se desplaza en móvil y se puede enfocar con el teclado */
 #head:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}

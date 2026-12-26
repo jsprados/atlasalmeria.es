@@ -32,13 +32,30 @@ let CSG=null;get('datos/cambios_seccionado.json').then(x=>{CSG=x;if(ANUAL.includ
 const tCamb=(y,k,x)=>x.tipo==='nueva'||x.tipo==='nuevo'?`${perC(y)}: código nuevo en el seccionado de ${k}`:x.tipo==='suprimida'?`${perC(y)}: código suprimido en el seccionado de ${k}`:`${perC(y)}: contorno distinto en el seccionado de ${k} (${x.iou>=.995?`difiere en ${nf(x.dif_m2??0)} m²`:`comparte el ${nf(100*x.iou,0)} % de la superficie con el anterior`})`;
 // seccionado con el que casa de verdad el periodo: el manifiesto da el que se dibuja; un año anterior a 2026 dibujado con el de 2026 por tener códigos idénticos casa con el de 2025, que la página no carga
 const realSec=(s,lv,y)=>{const g=geoYear(s,lv,y);if(g!==2026)return g;const c=M.fuentes[s.g]?.casado?.[lv]?.[y];return c?.codigos_identicos&&+String(PE(y).fecha).slice(0,4)<2026?2025:g};
+// H01: los cambios de contorno de una unidad en los seccionados de una fuente: en las secciones con el contorno corregido, los de la cartografía que usa la fuente
+// («c», las que siguen al código; «f», EPABRA); en lo demás, los de los ficheros del INE
+const cambG=(s,lv,c)=>CSG?.corregidos?.[Object.values(M.fuentes[s?.g]?.casado?.[lv]||{}).map(x=>x.cartografia).find(Boolean)?.slice(-1)]?.[lv]?.[c]||CSG?.niveles?.[lv]?.[c]||{};
 // cambios entre los seccionados con que casan dos periodos seguidos: todos los del intervalo, no solo el último
-const cambiosEv=(c,lv,s)=>{const C=CSG?.niveles?.[lv]?.[c]||{};if(!CSG||!s)return [];const out=[];let g0=null;
+const cambiosEv=(c,lv,s)=>{const C=cambG(s,lv,c);if(!CSG||!s)return [];const out=[];let g0=null;
  for(const y of s.per){const g=realSec(s,lv,y);if(g==null)continue;if(g0!=null&&g!==g0){for(const k of Object.keys(C).map(Number).filter(k=>k>Math.min(g0,g)&&k<=Math.max(g0,g)).sort())out.push({y,g:k,t:tCamb(y,k,C[String(k)])})}g0=g}return out};
 // serie robusta: mismo contorno en todos los seccionados con que casan los periodos con valor o cota de la serie
-const robustaEv=(c,lv,x)=>{if(!CSG||!x)return null;const C=CSG.niveles?.[lv]?.[c]||{},gs=x.s.per.map((y,i)=>x.v[i]!=null||x.cot[i]?realSec(x.s,lv,y):null).filter(g=>g!=null);if(gs.length<2)return null;
+const robustaEv=(c,lv,x)=>{if(!CSG||!x)return null;const C=cambG(x.s,lv,c),gs=x.s.per.map((y,i)=>x.v[i]!=null||x.cot[i]?realSec(x.s,lv,y):null).filter(g=>g!=null);if(gs.length<2)return null;
  const lo=Math.min(...gs),hi=Math.max(...gs),ks=Object.keys(C).map(Number).filter(k=>k>lo&&k<=hi);
- const glob=!Object.entries(C).some(([k,v])=>+k>=2016||v.tipo==='suprimida');return {lo,hi,ok:!ks.length,glob}};
+ const glob=!Object.entries(C).some(([k,v])=>+k>=2016||v.tipo==='suprimida');return {lo,hi,ok:!ks.length,glob,corr:corrEv(c,x.s,lo,hi)}};
+// los seccionados de ese intervalo en los que el contorno de la sección es el corregido, si la fuente lo usa
+const corrEv=(c,s,lo,hi)=>{const T=Object.values(M.fuentes[s.g]?.casado?.[BASEN]||{}).some(z=>/c$/.test(z.cartografia||''))?(M.geometria.contornos_corregidos?.secciones[c]||[]).filter(([a,b])=>b>=lo&&a<=hi):[];return T.length?[Math.max(lo,T[0][0]),Math.min(hi,T[T.length-1][1])]:null};
+// ¿cruza un cambio de contorno el tramo entre dos periodos?
+const cruzaEv=(s,lv,c,a,b)=>{const ga=realSec(s,lv,a),gb=realSec(s,lv,b);return ANUAL.includes(lv)&&ga!=null&&gb!=null&&Object.keys(cambG(s,lv,c)).some(k=>+k>Math.min(ga,gb)&&+k<=Math.max(ga,gb))};
+// H32: cambios de un año que el contorno no explica: el de la unidad se aparta más de SALTO puntos de la mediana de las de su nivel (30 o más, con dato los dos años).
+// La población del Atlas del año t es la de 1 de enero de t+1; 2021 se dibuja con el seccionado de 2023, así que un cambio de contorno de ese seccionado puede
+// notarse en 2021 o en 2022: con cualquiera de los dos, el salto no se atribuye a la cifra
+const SALTO=15;
+const saltosEv=(s,lv,c)=>{const D=cache['d:'+s.f],V=Object.values(D?.valores[lv]||{}),f=D?.valores[lv]?.[c]||[],ok=r=>r?.[1]==='dato'&&r[0]>0,out=[],K=ANUAL.includes(lv)?Object.keys(cambG(s,lv,c)).map(Number):[];
+ for(let i=1;i<f.length;i++){const a=D.ids[i-1],b=D.ids[i];if(!ok(f[i])||!ok(f[i-1])||K.some(k=>k>Math.min(realSec(s,lv,a)??9999,+a+1)&&k<=Math.max(realSec(s,lv,b)??0,+b+1)))continue;
+  const cam=r=>100*(r[i][0]/r[i-1][0]-1),t=V.filter(r=>ok(r[i])&&ok(r[i-1])).map(cam).sort((x,y)=>x-y),n=t.length;if(n<30)continue;
+  const m=(t[(n-1)>>1]+t[n>>1])/2,x=cam(f);if(Math.abs(x-m)>SALTO)out.push({a,b,x,m,n})}
+ return out};
+const vaEv=x=>+Math.abs(x).toFixed(1)?`${x<0?'baja':'sube'} un ${nf(Math.abs(x),1)} %`:'no cambia';
 function evolucion(){
  const I=ind(),box=$('evb');
  if(S.fb){box.innerHTML=`<h2>Evolución</h2><p class="meta">Sin evolución para ${esc(nm(S.c))}. ${esc(levOff(I,S.l))}</p>`;return}
@@ -70,8 +87,12 @@ function evolucion(){
  if(CO&&ser.some(x=>x.v.some((v,i)=>v!=null&&cmpP(x.s.per[i],CO.periodo)<0)&&x.v.some((v,i)=>v!=null&&cmpP(x.s.per[i],CO.periodo)>=0)))box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcorte"><b>La serie se corta en ${esc(perL(CO.periodo))}.</b> ${esc(may(CO.motivo))}.</p>`);
  // P07: todas las líneas de la unidad (Atlas, Censo y Padrón casan con seccionados distintos)
  const sus=ser.filter(x=>x.rol==='Unidad'),su=sus[0],CAMB=ANUAL.includes(u.l)?[...new Map(sus.flatMap(x=>cambiosEv(S.c,u.l,x.s).map(c=>({...c,t:dos?`${c.t.replace(/^([^:]+):/,`$1 (${fteC(x.s,'')}):`)}`:c.t}))).map(c=>[c.t,c])).values()]:[];
- const RBs=ANUAL.includes(u.l)?sus.map(x=>robustaEv(S.c,u.l,x)).filter(Boolean):[],RB=RBs.length?{lo:Math.min(...RBs.map(r=>r.lo)),hi:Math.max(...RBs.map(r=>r.hi)),ok:RBs.every(r=>r.ok),glob:RBs[0].glob}:null;
- if(RB&&RB.ok)box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcamb"><b>Serie robusta.</b> ${esc(nm(S.c))} tiene el mismo contorno ${RB.lo===RB.hi?`en el seccionado de ${RB.lo}, con el que casan`:`en los seccionados de ${RB.lo} a ${RB.hi}, con los que casan`} los años de esta serie${RB.glob?`, y en todos los de 2015 a 2026`:''}: sus valores se refieren al mismo territorio.</p>`);
+ const RBs=ANUAL.includes(u.l)?sus.map(x=>robustaEv(S.c,u.l,x)).filter(Boolean):[],RB=RBs.length?{lo:Math.min(...RBs.map(r=>r.lo)),hi:Math.max(...RBs.map(r=>r.hi)),ok:RBs.every(r=>r.ok),glob:RBs[0].glob,corr:RBs.map(r=>r.corr).find(Boolean)}:null;
+ // H32: lo que un año suelto necesita para leerse: qué cuenta la fuente ese año (IND.hito) y los saltos que el contorno no explica
+ if(I.hito&&sus.some(x=>x.s.per.some((y,i)=>I.hito.p.includes(y)&&(x.v[i]!=null||x.cot[i]))))box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evhito"><b>${esc(I.hito.b)}</b> ${esc(I.hito.t)} Lo explican ${lista(I.hito.e.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`))}.</p>`);
+ const SA=CSG&&I.u==='€'&&su?.s.g==='adrh'?saltosEv(su.s,u.l,S.c):[];
+ if(SA.length)box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evsalto"><b>Salto en ${esc(lista(SA.map(x=>x.b)))}.</b> ${esc(SA.map(x=>`De ${x.a} a ${x.b}, ${nm(S.c)} ${vaEv(x.x)} y la mediana de ${nf(x.n)} ${PL[u.l]} ${vaEv(x.m)}`).join('. '))}. Es la cifra que publica el INE${ANUAL.includes(u.l)?', con el mismo contorno':''}: la página no la corrige ni conoce el motivo. Para ver la tendencia, mejor los años de antes y de después.</p>`);
+ if(RB&&RB.ok)box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcamb"><b>Serie robusta.</b> ${esc(nm(S.c))} tiene el mismo contorno ${RB.lo===RB.hi?`en el seccionado de ${RB.lo}, con el que casan`:`en los seccionados de ${RB.lo} a ${RB.hi}, con los que casan`} los años de esta serie${RB.glob?`, y en todos los de 2015 a 2026`:''}: sus valores se refieren al mismo territorio.${RB.corr?` El ${RB.corr[0]===RB.corr[1]?`del seccionado de ${RB.corr[0]}`:`de los seccionados de ${RB.corr[0]} a ${RB.corr[1]}`} es el contorno corregido${AY('g:contorno_corregido','Contorno corregido')}.`:''}</p>`);
  else if(CAMB.length)box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcamb"><b>La serie cruza un cambio de contorno.</b> El tramo de la línea que lo cruza va en trazo discontinuo (de puntos, si la línea ya es discontinua) y una línea vertical de puntos marca el año: el valor de después no se refiere exactamente al mismo territorio que el de antes. ${esc(CAMB.map(x=>x.t).join('; '))}. No se reparten valores entre secciones: para una evolución sobre el mismo territorio, mejor ${u.l===ANUAL[0]?`el distrito o el municipio`:`el municipio`}.</p>`);
  // años en que el territorio de la unidad es aproximado (alguna sección de su seccionado cruza el límite actual)
  const AX=sus.flatMap(x=>x.s.per.map((y,i)=>x.v[i]!=null?{y,...aproxU(x.s,S.c,y)}:{}).filter(a=>a.k)),mxA=k=>Math.max(...AX.map(a=>a[k]));
@@ -94,10 +115,9 @@ function evolucion(){
    pon(XS.filter(esAnio),[H-40]);pon(XS.filter(p=>!esAnio(p)),[H-24,H-8])}
   if(CO&&XS.includes(CO.periodo)){const x=X(CO.periodo);g+=`<line x1="${x}" x2="${x}" y1="${TOP}" y2="${H-(EJ?26:58)}" stroke="${mute}" stroke-width="1.5" stroke-dasharray="1 4"><title>${esc(`${perL(CO.periodo)}: ${CO.motivo}`)}</title></line>`}
   const eti=[];
-  const CC=ANUAL.includes(u.l)?CSG?.niveles?.[u.l]?.[S.c]||{}:{},cruza=(s,a,b)=>{const ga=realSec(s,u.l,a),gb=realSec(s,u.l,b);return ga!=null&&gb!=null&&Object.keys(CC).some(k=>+k>Math.min(ga,gb)&&+k<=Math.max(ga,gb))};
   ser.forEach(x=>{const tz=dos?TRAZOS[I.src.indexOf(x.s)]:'',dash=tz?` stroke-dasharray="${tz}"`:'';let d='',dc='',pen=false,pv=null,pi=-1;x.v.forEach((v,i)=>{if(v==null||x.s.per[i]===CO?.periodo)pen=false;if(v==null)return;const P=X(x.s.per[i])+' '+Yv(v);
    // P07: el tramo de la unidad que cruza un cambio de contorno se dibuja aparte, discontinuo
-   if(pen&&x.rol==='Unidad'&&cruza(x.s,x.s.per[pi],x.s.per[i])){dc+='M'+pv+' L'+P+' ';d+='M'+P+' '}else d+=(pen?'L':'M')+P+' ';pen=true;pv=P;pi=i});
+   if(pen&&x.rol==='Unidad'&&cruzaEv(x.s,u.l,S.c,x.s.per[pi],x.s.per[i])){dc+='M'+pv+' L'+P+' ';d+='M'+P+' '}else d+=(pen?'L':'M')+P+' ';pen=true;pv=P;pi=i});
    g+=`<path d="${d}" fill="none" stroke="${x.col}" stroke-width="${x.rol==='Unidad'?2.6:2}"${dash}/>`+(dc?`<path d="${dc}" fill="none" stroke="${x.col}" stroke-width="2" stroke-dasharray="${dash?'1 4':'5 4'}" stroke-linecap="round" opacity=".8"><title>Tramo que cruza un cambio de contorno</title></path>`:'')+x.v.map((v,i)=>v==null?'':`<circle cx="${X(x.s.per[i])}" cy="${Yv(v)}" r="${x.rol===`Unidad`?3.6:3}" fill="${x.col}"><title>${esc(nm(x.c))}, ${esc(perC(x.s.per[i]))} (${fteC(x.s,x.s.per[i])}): ${esc(I.f(v))}</title></circle>`).join('')
     +x.cot.map((r,i)=>!r?'':`<circle cx="${X(x.s.per[i])}" cy="${Yv(r[0])}" r="4.2" fill="${css('--pan')}" stroke="${x.col}" stroke-width="2"><title>${esc(nm(x.c))}, ${esc(perC(x.s.per[i]))}: ${esc(fmt(I,r))} (cota ${cotDe(x.s,U[x.c].l)})</title></circle>`).join('');
    const li=x.v.map((v,i)=>[v,i]).filter(([v])=>v!=null).pop();if(li&&!sinRotulo(x))eti.push({x:X(x.s.per[li[1]]),y:Yv(li[0]),t:(f=>(x.nom.length+f.length>22?x.nom.slice(0,21-f.length).trimEnd()+'…':x.nom)+f)(dos?` (${fteC(x.s,'')})`:''),col:x.col})});

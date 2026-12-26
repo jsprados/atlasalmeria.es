@@ -1,5 +1,6 @@
 // Pruebas de los arreglos de la Auditoría 6 (25-12-2026). Cada una lleva el identificador del hallazgo que vigila, falla con la
-// versión 1.5.1 y pasa con el arreglo. H11-DIR pasa también con la 1.5.1: vigila que un arreglo no estropee lo que ya iba bien.
+// versión anterior al arreglo (1.5.1; para H01, H11-AMB, H12-SEN, H28, H29 y H31 a H35, la b863) y pasa con él. H11-DIR pasa también con la 1.5.1:
+// vigila que un arreglo no estropee lo que ya iba bien.
 // Uso: node auditoria6.mjs --dir ../.. [--solo H02,H03] [--out auditoria6.json]
 import fs from 'fs';
 import path from 'path';
@@ -17,6 +18,31 @@ async function con(vista, f, { ancho = 1280, alto = 900, antes, sin, ...o } = {}
   try { await p.goto(RAIZ + vista); if (!sin) await estable(p); const r = await f(p); if (errores.length || log.length) throw new Error([...errores, ...log].join('; ')); return r; } finally { await ctx.close(); }
 }
 const debe = (c, t) => { if (!c) throw new Error(t); };
+
+// ---------- H01: cada fuente se dibuja con el contorno al que se refieren sus cifras, y la ficha lo dice si no es el del INE
+PRUEBAS.H01 = { t: 'Atlas, Padrón y elecciones dibujan el contorno corregido; las demás fuentes, el del INE, y la ficha lo avisa', f: async () => {
+  const SIGUE = /El contorno que da a este código el seccionado del INE de \d{4} deja fuera .*sus portales\. El mapa y la densidad usan el de \d{4}/;
+  const OTRO = /Valor de otro territorio: esta fuente sitúa sus datos con los contornos del INE, y el que da a este código el seccionado de \d{4} deja fuera/;
+  const r = {};
+  for (const [v, km2, dice, valor] of [['#renta-rnp-seccion-0410201011-2018', 5.931, SIGUE], ['#poblacion-den-seccion-0404701001-2013', 87.391, SIGUE, '15,9'], ['#elec-epar-seccion-0490201028-g20160626', .119, SIGUE],
+    ['#empleo-iact-seccion-0410201011-2020', .153, OTRO], ['#alquiler-alqc_m2-seccion-0410201001-2020', 6.83, OTRO], ['#renta-rnp-seccion-0410201011-2023', 5.931, null]]) {
+    const x = await con(v, p => p.evaluate(() => {
+      let g = null; lay.eachLayer(l => { if (l.feature.properties.c === S.c) g = l.feature.geometry; });
+      const k = Math.cos(36.8 * Math.PI / 180) * 111.32 * 110.96, A = r => { let s = 0; for (let i = 0; i < r.length - 1; i++) s += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return Math.abs(s / 2) * k; };
+      return { km2: (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).reduce((t, q) => t + A(q[0]) - q.slice(1).reduce((s, h) => s + A(h), 0), 0), ficha: document.querySelector('#view').innerText, leyenda: document.querySelector('#leg').parentElement.innerText };
+    }));
+    debe(Math.abs(x.km2 / km2 - 1) < .02, `${v}: el polígono mide ${x.km2.toFixed(3)} km² y tendría que medir ${km2}`);
+    for (const t of [SIGUE, OTRO]) debe(t.test(x.ficha) === (t === dice), `${v}: la ficha ${t === dice ? 'no avisa' : 'avisa sin motivo'} («${t.source.slice(0, 40)}…»)`);
+    debe(/con contornos corregidos/.test(x.leyenda) === (dice === SIGUE), `${v}: la leyenda ${dice === SIGUE ? 'no dice' : 'dice'} «con contornos corregidos»`);
+    if (valor) debe(x.ficha.includes(valor), `${v}: la densidad no es ${valor}`);
+    r[v] = +x.km2.toFixed(3);
+  }
+  r.metodo = await con('#metodo-rnp-provincia-04-2024', p => p.evaluate(() => { const s = document.querySelector('#m-contornos'); return s && { tablas: s.querySelectorAll('table').length, filas: s.querySelectorAll('tbody tr').length }; }));
+  debe(r.metodo?.tablas === 3 && r.metodo.filas > 50, `Método no lleva el apartado «Contornos corregidos» con sus tres tablas: ${JSON.stringify(r.metodo)}`);
+  const en = await con('#metodo-rnp-provincia-04-2024~lang=en', p => p.evaluate(() => document.querySelector('#m-en').textContent));
+  debe(/In 14 groups of tracts, the INE map of some year between 2011 and 2022 gives a code the outline of the neighbouring tract/.test(en), 'el resumen en inglés no habla de los contornos corregidos');
+  return r;
+} };
 
 // ---------- H02: la imagen del mapa lleva las tramas (categorías, cotas y ocultos) y su leyenda, los mismos colores
 PRUEBAS.H02 = { t: 'La imagen del mapa pinta los polígonos y las muestras con trama', f: async () => {
@@ -118,6 +144,15 @@ PRUEBAS['H11-DIR'] = { t: 'La dirección sigue a la vista tras cambiar los tramo
   return r;
 } };
 
+// ---------- H11, ámbito: al pasar a un nivel que no tiene el ámbito elegido en el ranking, la vista vuelve a toda la provincia y la dirección lo dice.
+PRUEBAS['H11-AMB'] = { t: 'La dirección no nombra un ámbito del ranking que el nivel nuevo no tiene', f: async () => con('#renta-rnp-seccion-0401301001-2024~r=municipio.500', async p => {
+  const lee = () => p.evaluate(() => [decodeURIComponent(location.hash), '#' + H(), history.length]), [a, va, n] = await lee();
+  debe(a === va && a.endsWith('~r=municipio.500'), `al abrir, la dirección es «${a}» y la vista, «${va}»`);
+  await p.click('#lv button[data-k="provincia"]'); await p.waitForFunction(() => S.l === 'provincia'); await estable(p); const [b, vb, m] = await lee();
+  debe(b === vb && b.endsWith('~r=provincia.500'), `en la provincia, la dirección es «${b}» y la vista, «${vb}»`);
+  debe(m === n + 1, `el cambio de nivel añade ${m - n} entradas al historial y no 1`);
+  return { antes: a, despues: b }; }) };
+
 // ---------- H07: al abrir una vista, lo que ya se ve no se mueve
 // Suma de saltos (CLS) con la definición de web.dev: la peor ventana de hasta 5 s con menos de 1 s entre saltos; hasta 0,1 es «bueno».
 // Los módulos llegan de uno en uno, con 30 ms de espera, para que se pinten todos los pasos intermedios.
@@ -141,6 +176,21 @@ PRUEBAS.H12 = { t: 'La vista avisa si la fuente da más votantes que electores',
   await Promise.all([...con_, ...sin_].map(async v => { r[v] = await con(v, av); }));
   for (const v of con_) debe(cifras.every(x => r[v].includes(x)), `${v}: el aviso es «${r[v]}»`);
   for (const v of sin_) debe(!r[v].includes('más votantes'), `${v}: sale un aviso que no toca, «${r[v]}»`);
+  return r;
+} };
+
+// ---------- H12-SEN: y también si el Senado y el Congreso del mismo día no cuadran
+PRUEBAS['H12-SEN'] = { t: 'La vista del Senado nombra las unidades cuya participación difiere en más de 5 puntos de la del Congreso del mismo día', f: async () => {
+  const lee = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), r = {}; let n = 0;
+  for (const dia of ['20160626', '20190428', '20191110', '20230723']) {
+    const [A, B] = ['s', 'g'].map(t => lee(`datos/elec/${t}${dia}.json`)), q = (D, c, k) => D.valores.seccion[c]?.[D.campos.indexOf(k)];
+    const debeSalir = Object.keys(A.valores.seccion).filter(c => Math.abs(q(A, c, 'votantes') - q(B, c, 'votantes')) > .05 * q(A, c, 'censo')); n += debeSalir.length;
+    const t = await con(`#elec-epar-seccion-0401301001-s${dia}`, p => p.evaluate(L => ({ calc: document.getElementById('calc-i').textContent, nombres: L.map(c => nm(c)) }), debeSalir));
+    const m = /difiere en más de 5 puntos: (.*?)\. Son los recuentos/.exec(t.calc); debe(m, `Senado de ${dia}: no se avisa de ${t.nombres.join(', ')}`);
+    debe(t.nombres.every((x, i) => m[1].includes(`${x} (${q(A, debeSalir[i], 'votantes').toLocaleString('es-ES', { useGrouping: 'always' })}`)) && m[1].split(' (').length - 1 >= debeSalir.length, `Senado de ${dia}: el aviso no nombra a todas: ${m[1]}`); r[dia] = t.nombres;
+  }
+  debe(n === 16, `son ${n} secciones y eran 16`);
+  for (const v of ['#elec-epar-seccion-0401301001-g20190428', '#elec-eblc-seccion-0401301001-s20190428', '#elec-epar-provincia-04-s20190428']) debe(!/difiere en más de 5 puntos/.test(await con(v, p => p.evaluate(() => document.getElementById('calc-i').textContent))), `${v}: sale un aviso que no toca`);
   return r;
 } };
 
@@ -451,6 +501,142 @@ PRUEBAS.H24 = { t: 'Los módulos se piden a la vez que los datos, una vez cada u
     debe(!pronto.length, `${n}${pronto.length} módulos compiten con la imagen de la portada`); debe(!dos.length, `${n}módulos pedidos dos veces: ${dos.join(', ')}`); r[v || 'portada'] = L.length;
   }
   return r;
+} };
+
+// ---------- H28: el mapa se retira sin dejar nada pedido
+PRUEBAS.H28 = { t: 'Cambiar de unidad muy deprisa no provoca errores', f: async () => {
+  const U0 = ['0401301001', '0401301002', '0401302001', '0401303001', '0401304001', '0401305001', '0401306001', '0401307001', '0490201001', '0407901001', '0410201001', '0406601001', '0400301002'], r = {};
+  // con() falla si hay una excepción: una vuelta cada 120 ms y otra cada 60
+  for (const v of ['ficha-rnp-seccion-@-2024', 'renta-rnp-seccion-@-2024']) r[v] = await con('#' + v.replace('@', U0[0]), async p => {
+    let n = 0; for (const ms of [120, 60, 120, 60]) for (const c of U0) { await p.evaluate(h => { location.hash = h; }, v.replace('@', c)); await p.waitForTimeout(ms); n++; }
+    const x = await estable(p); debe(x.estable, `${v}: la página no se estabiliza`); debe(x.foto.extra.hash.includes(U0.at(-1)), `${v}: queda en ${x.foto.extra.hash}`); return n; });
+  return r;
+} };
+
+// ---------- H29: «Atrás» vuelve a la vista anterior
+PRUEBAS.H29 = { t: '«Atrás» y «Adelante» recorren las vistas, y los tramos, los mínimos y las direcciones que se ajustan no añaden entradas', f: async () => {
+  const lee = p => p.evaluate(() => ({ h: location.hash, estado: typeof H === 'function' ? '#' + H() : '', n: history.length, titulo: document.title, portada: enPortada(), u: enPortada() ? '' : document.querySelector('#view').innerText.length }));
+  const va = async (p, que) => { await p[que](); await p.waitForTimeout(100); await estable(p); return lee(p); };
+  const r = {};
+  r.recorrido = await con('', async p => {
+    const V = [await lee(p)]; debe(V[0].portada, 'sin vista no sale la portada');
+    for (const s of ['#entrar', '#grp-renta', '#lv button[data-k=municipio]', '#ysel', '#grp-viv']) { if (s === '#ysel') await p.selectOption(s, '2020'); else await p.click(s); await estable(p); V.push(await lee(p)); }
+    debe(new Set(V.map(x => x.h)).size === V.length, `hay vistas repetidas: ${V.map(x => x.h)}`);
+    for (let i = V.length - 2; i >= 0; i--) { const y = await va(p, 'goBack'); debe(y.h === V[i].h && y.portada === V[i].portada, `«Atrás» lleva a «${y.h || 'la portada'}» y la vista anterior era «${V[i].h || 'la portada'}»`); debe(y.titulo === V[i].titulo, `el título es «${y.titulo}» y era «${V[i].titulo}»`); debe(i === 0 || y.h === y.estado && y.u > 200, `la página no pinta ${y.h}`); }
+    for (let i = 1; i < V.length; i++) { const y = await va(p, 'goForward'); debe(y.h === V[i].h, `«Adelante» lleva a ${y.h} y tocaba ${V[i].h}`); }
+    return V.length;
+  }, { sin: true });
+  r.minimo = await con('#renta-rnp-municipio-04013-2024', async p => {
+    await p.click('#lv button[data-k=provincia]'); await estable(p); const a = await lee(p);
+    await p.selectOption('#rkf', { index: 2 }); await estable(p); const b = await lee(p); debe(b.n === a.n && b.h !== a.h && b.h.startsWith(a.h), `el mínimo del ranking añade ${b.n - a.n} entradas o no va en la dirección (${b.h})`);
+    const c = await va(p, 'goBack'); debe(c.h === '#renta-rnp-municipio-04013-2024', `«Atrás» lleva a ${c.h}`); const d = await va(p, 'goForward'); debe(d.h === b.h && await p.evaluate(() => PMIN) > 0, `«Adelante» pierde el mínimo: ${d.h}`); return b.h;
+  });
+  r.ajustada = await con('#renta-rnp-municipio-04013-2024', async p => {
+    await p.evaluate(() => { location.hash = 'renta-rnp-municipio-04902-1999'; }); await estable(p); const a = await lee(p); debe(a.h === '#renta-rnp-municipio-04902-2024', `el año que no existe queda en ${a.h}`);
+    const b = await va(p, 'goBack'); debe(b.h === '#renta-rnp-municipio-04013-2024', `desde una dirección ajustada, «Atrás» lleva a ${b.h}`); return a.n;
+  });
+  return r;
+} };
+
+// ---------- H31: si una o dos personas bastan para cambiar de color, la leyenda lo dice
+PRUEBAS.H31 = { t: 'La leyenda avisa cuando el color separa unidades con las mismas personas del grupo, y solo entonces', f: async () => {
+  const r = {};
+  for (const v of ['#nacion-np230-seccion-0401301001-2025', '#nacion-pp345-seccion-0401301001-2020', '#segreg-cnas-seccion-0401301001-2026', '#nacion-np126-municipio-04013-2025', '#nacion-np228-seccion-0401301001-2025', '#poblacion-ext-seccion-0401301001-2026']) {
+    const x = await con(v, p => p.evaluate(async () => {
+      // se vuelve a contar desde los ficheros: personas de la unidad = porcentaje × población, y anchura de cada clase en la unidad mediana
+      const { f, g } = srcFor(IND[S.i], effLv(), S.y), J = async n => { const p = M.ficheros[n]?.paquete, d = await (await fetch(`datos/${p || n}.json`)).json(); return p ? d.indicadores[n] : d; };
+      const [V, P] = await Promise.all([J(f), J(g === 'simap' ? 'ppob' : g === 'adrh' ? 'pob' : 'cpob')]), en = (d, c) => d.valores[effLv()][c]?.[d.anios.map(String).indexOf(String(S.y))], u = [];
+      lay.eachLayer(l => { const c = l.feature.properties.c, a = en(V, c), b = en(P, c); if (a?.[1] === 'dato' && b?.[1] === 'dato' && b[0]) u.push({ p: b[0], n: Math.round(a[0] * b[0] / 100), k: brk.clase(a[0]) }); });
+      const pob = u.map(x => x.p).sort((a, b) => a - b), m = (pob[(pob.length - 1) >> 1] + pob[pob.length >> 1]) / 2, w = Math.min(...brk.cortes.slice(1).map((c, i) => c - brk.cortes[i])) * m / 100;
+      const uno = u.filter(x => x.n === 1), a = document.querySelector('#legpa');
+      return { m: Math.round(m), w, conUna: uno.length, colores: new Set(uno.map(x => x.k)).size, aviso: a && !a.hidden ? a.textContent : '' };
+    }));
+    debe(x.m > 0 && x.w > 0, `${v}: no se ha podido medir`); debe(!!x.aviso === x.w < 2, `${v}: la clase más estrecha mide ${x.w.toFixed(2)} personas en la unidad mediana y ${x.aviso ? 'se avisa' : 'no se avisa'}`);
+    if (x.aviso) debe(x.aviso.includes(`${x.m.toLocaleString('es-ES', { useGrouping: 'always' })} habitantes`) && x.aviso.includes(x.w < 1 ? 'una persona más o menos basta' : 'dos personas más o menos bastan'), `${v}: el aviso no cuadra con lo medido (${x.m} habitantes, ${x.w.toFixed(2)} personas): ${x.aviso}`);
+    r[v] = { ...x, aviso: !!x.aviso, w: +x.w.toFixed(2) };
+  }
+  debe(r['#nacion-np230-seccion-0401301001-2025'].colores > 1, 'Mauritania ya no reparte en varios colores las secciones con una persona');
+  const im = await con('#nacion-np230-seccion-0401301001-2025', async p => { // la imagen del mapa, que se comparte suelta, lleva el mismo aviso
+    await p.evaluate(() => { window.__t = []; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.__t.push(t); return f.call(this, t, ...a); }; });
+    await p.click('#mapi'); await p.waitForSelector('#mapv img'); return p.evaluate(() => window.__t.join(' ').includes(document.querySelector('#legpa').textContent)); });
+  debe(im, 'la imagen del mapa no lleva el aviso');
+  const c = await con('#nacion-nq230-seccion-0401301001-2025', p => p.evaluate(() => document.querySelector('#view').innerText)); debe(/una o dos personas más o menos cambian mucho el cociente/.test(c), 'el cociente de localización no avisa de los grupos pequeños');
+  return r;
+} };
+
+// ---------- H32: un cambio de un año que el contorno no explica lleva su nota, y las prestaciones por desempleo de 2020 y 2021, la de los ERTE
+PRUEBAS.H32 = { t: 'La evolución anota los saltos de renta de un año y los ERTE de 2020 y 2021', f: async () => {
+  const lee = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), D = lee('datos/rnp.json'), an = D.anios.map(String), r = {};
+  const nota = v => con(v, async p => { await p.waitForFunction(() => window.CSG !== undefined || typeof CSG !== 'undefined' && CSG); await estable(p); return p.evaluate(() => ({ salto: document.getElementById('evsalto')?.innerText || '', erte: document.getElementById('evhito')?.innerText || '', enlaces: [...document.querySelectorAll('#evhito a')].map(a => a.href) })); });
+  const pct = x => Math.abs(x).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), va = x => `${x < 0 ? 'baja' : 'sube'} un ${pct(x)} %`;
+  // las dos cifras de cada año, contadas otra vez desde el fichero
+  const cambio = (lv, c, y) => { const i = an.indexOf(y), t = f => 100 * (f[i][0] / f[i - 1][0] - 1), V = Object.values(D.valores[lv]).filter(f => f[i]?.[1] === 'dato' && f[i - 1]?.[1] === 'dato').map(t).sort((a, b) => a - b), n = V.length; return [t(D.valores[lv][c]), (V[(n - 1) >> 1] + V[n >> 1]) / 2]; };
+  for (const [lv, c, ys] of [['seccion', '0409201001', ['2017', '2018']], ['municipio', '04092', ['2017', '2018']], ['seccion', '0407901017', ['2023', '2024']]]) {
+    const x = await nota(`#renta-rnp-${lv}-${c}-2024`); debe(x.salto, `${c}: la evolución no dice nada del salto de ${ys.join(' y ')}`);
+    for (const y of ys) { const [a, m] = cambio(lv, c, y); debe(Math.abs(a - m) > 15 && x.salto.includes(va(a)) && x.salto.includes(va(m)), `${c}, ${y}: ${a.toFixed(1)} y ${m.toFixed(1)} % no cuadran con la nota: ${x.salto}`); }
+    debe(/no la corrige/.test(x.salto) && !x.erte, `${c}: ${x.salto} ${x.erte}`); r[c] = x.salto;
+  }
+  // sin salto, o con un cambio de contorno que puede explicarlo (Níjar 03-001, seccionado de 2023), no hay nota
+  for (const v of ['#renta-rnp-seccion-0401301002-2024', '#renta-rnp-seccion-0406603001-2024', '#renta-gini-seccion-0409201001-2024', '#renta-rnp-provincia-04-2024']) { const x = await nota(v.replace('#renta-gini', '#desig-gini')); debe(!x.salto, `${v}: sale una nota que no toca: ${x.salto}`); }
+  const E = lee('datos/enlaces.json').fuentes.adrh.mas?.flatMap(m => m.enlaces.map(e => e.url)) || [];
+  for (const v of ['#renta-fdes-provincia-04-2020', '#renta-fdes-seccion-0401301001-2024']) { const x = await nota(v); debe(/ERTE/.test(x.erte) && x.enlaces.length === 2 && x.enlaces.every(u => E.includes(u)), `${v}: falta la nota de los ERTE o un enlace que no está en datos/enlaces.json: ${x.erte} ${x.enlaces}`); r.erte = x.erte; }
+  debe(!(await nota('#renta-fpen-provincia-04-2020')).erte, 'la nota de los ERTE sale en las pensiones'); return r;
+} };
+
+// ---------- H33: la ficha para buscadores cita a todos los organismos de los que salen las cifras, los que enlaza el pie
+PRUEBAS.H33 = { t: 'El JSON-LD cita a los organismos que enlaza el pie de fuentes', f: async () => {
+  const lee = f => fs.readFileSync(path.join(DIR, f), 'utf8'), casa = u => { const h = new URL(u).hostname; return h.split('.').slice(h.endsWith('.gob.es') ? -3 : -2).join('.'); };
+  const E = JSON.parse(lee('datos/enlaces.json')).fuentes, ld = JSON.parse(lee('index.html').split('<script type="application/ld+json">')[1].split('</script>')[0]);
+  // las fuentes de las cifras, no las de las delimitaciones (BOJA, BOE, Diócesis, Wikimedia y planes locales) ni la norma de Eurostat
+  const pie = [...new Set(['adrh', 'censo', 'padron', 'vt', 'cpv21', 'epabra', 'alq', 'ipva', 'sima', 'simap', 'est', 'elec', 'bbvv'].flatMap(k => E[k].enlaces.map(x => casa(x.url))))].sort();
+  const cita = ld.isBasedOn.map(casa), faltan = pie.filter(h => !cita.includes(h));
+  debe(pie.length >= 5, `el pie solo enlaza ${pie.length} organismos`); debe(!faltan.length, `el JSON-LD no cita: ${faltan.join(', ')}`);
+  return { pie, cita };
+} };
+
+// ---------- H34: plegada, la tabla de fuentes de Método (tres de cada cuatro páginas) no se imprime; y al imprimir desde el menú del
+// navegador con tema oscuro, el mapa y su leyenda conservan el orden de los tonos: la clase más alta, la más oscura
+PRUEBAS.H34 = { t: 'Método se imprime sin la tabla de fuentes si está plegada, y el mapa, con el orden de tonos del tema claro', f: async () => {
+  const hojas = async p => (await p.pdf({ format: 'A4' })).toString('latin1').split(/\/Type\s*\/Page\b(?!s)/).length - 1;
+  const m = await con('#metodo-rnp-municipio-04013-2024', async p => {
+    const plegada = await hojas(p); await p.evaluate(() => abrirM(document.querySelector('#m-tabla'), true)); return { plegada, desplegada: await hojas(p) };
+  });
+  debe(m.plegada < 100, `con la tabla plegada, Método ocupa ${m.plegada} páginas`);
+  debe(m.desplegada > m.plegada + 100, `con la tabla desplegada, Método ocupa ${m.desplegada} páginas: la tabla no se ha impreso`);
+  const t = await con('#renta-rnp-seccion-0401301001-2024', async p => {
+    await p.evaluate(() => dispatchEvent(new Event('beforeprint'))); await p.emulateMedia({ media: 'print' });
+    const luz = [];
+    for (const x of (await p.$$('#leg > li:not(.sub) .sw')).slice(0, 5)) {
+      const png = (await x.screenshot()).toString('base64');
+      luz.push(await p.evaluate(async b => { // luminosidad del píxel central de la muestra
+        const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(i.width, i.height).getContext('2d');
+        c.drawImage(i, 0, 0); const [r, g, a] = c.getImageData(i.width >> 1, i.height >> 1, 1, 1).data; return Math.round(.2126 * r + .7152 * g + .0722 * a);
+      }, png));
+    }
+    return { luz, filtros: await p.evaluate(() => ['#leg .sw', '#map .leaflet-overlay-pane'].map(s => getComputedStyle(document.querySelector(s)).filter)) };
+  }, { colorScheme: 'dark' });
+  debe(t.luz.length === 5 && t.luz.every((x, i) => !i || x < t.luz[i - 1]), `en el papel, la luminosidad de las cinco clases, de la más baja a la más alta, es ${t.luz.join(', ')}`);
+  debe(t.filtros[0] === t.filtros[1], `el mapa y su leyenda no llevan el mismo ajuste: ${t.filtros.join(' y ')}`);
+  return { ...m, ...t };
+} };
+
+// ---------- H35: sin JavaScript no queda nada «cargando», y el borde de cada campo se distingue (WCAG 1.4.11: 3 a 1 con lo que toca)
+PRUEBAS.H35 = { t: 'Sin JavaScript no queda nada «cargando» y el borde de los campos llega a 3 a 1 en los dos temas', f: async () => {
+  const texto = await con('#renta-rnp-seccion-0401301001-2024', p => p.locator('body').innerText(), { sin: true, javaScriptEnabled: false });
+  debe(/necesita JavaScript/.test(texto) && !/Cargando/.test(texto), `sin JavaScript se lee «${texto.replace(/\s+/g, ' ').slice(-160)}»`);
+  let n = 0; const mal = new Map();
+  for (const colorScheme of ['light', 'dark']) for (const [v, ancho] of [['#renta-rnp-seccion-0401301001-2024', 1280], ['#renta-rnp-seccion-0401301001-2024', 360], ['#buscar-rnp-seccion-0401301001-2024', 1280], ['#zona-rnp-seccion-0401301001-2024', 1280]]) {
+    for (const x of await con(v, p => p.evaluate(() => {
+      document.querySelectorAll('details').forEach(d => { d.open = true; });
+      const rgb = s => (s.match(/[\d.]+/g) || []).map(Number), luz = c => { const f = x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+      const razon = (a, b) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+      const fondo = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length === 3) return c; } return [255, 255, 255]; };
+      return [...document.querySelectorAll('input:not([type=range],[type=checkbox],[type=radio],[type=file]),select,textarea')].filter(e => e.offsetWidth && e.offsetHeight)
+        .map(e => { const b = rgb(getComputedStyle(e).borderTopColor); return [e.id || e.className || e.tagName, Math.min(razon(b, fondo(e.parentElement)), razon(b, fondo(e)))]; });
+    }), { colorScheme, ancho })) { n++; if (x[1] < 3) mal.set(`${x[0]} (${colorScheme === 'dark' ? 'oscuro' : 'claro'})`, x[1].toFixed(2)); }
+  }
+  debe(n > 60, `solo se han mirado ${n} campos`); debe(!mal.size, `${mal.size} campos con el borde por debajo de 3 a 1: ${[...mal].slice(0, 6).map(x => x.join(' ')).join(', ')}`);
+  return { campos: n };
 } };
 
 // ---------- ejecución: de dos en dos, para no cargar la máquina

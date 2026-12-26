@@ -2,9 +2,29 @@
 
 ## Después de la 1.5.1
 
-Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su commit y con una prueba que falla con la 1.5.1. No cambia ningún valor de los datos ni ningún método. Lo que sí cambia de cifra es la diferencia entre dos brechas, que se escribía mal (H27), y la diferencia entre dos porcentajes de nacionalidad, que pasa a puntos (H39).
+Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su commit y con una prueba que falla con la versión anterior. Salieron en dos entregas. La primera (v 1798285315-b863, PR 50) no cambia ningún valor de los datos: solo la diferencia entre dos brechas, que se escribía mal (H27), y la diferencia entre dos porcentajes de nacionalidad, que pasa a puntos (H39). La segunda cambia 188 densidades de sección y 1.521 valores de zonas y barrios, al poner cada sección en su sitio (H01).
 
-### En la página
+### Cada sección, en su sitio (H01)
+- **Qué pasaba.** En catorce grupos de secciones de nueve municipios (Adra, Almería, Chirivel, Dalías, El Ejido, Gádor, Huércal de Almería, Vélez-Blanco y Vícar), el seccionado del INE de algunos años de 2011 a 2022 da a un código el contorno de la sección vecina o pone la linde en otro sitio, y uno posterior lo arregla. El Atlas, el Padrón y las elecciones cuentan por código, así que 3.516 cifras y 27 resultados electorales de 15 secciones se dibujaban en el sitio de otra. En EPABRA de 2022, 45 más: el IECA la calcula con el seccionado de 2022 y las altas y bajas del de 2023, y se dibujaba con el de 2023.
+- **Qué hace ahora la página.** Esas tres fuentes se dibujan, y se agregan a barrios y zonas, con el contorno que el INE publicó después. El Censo, el alquiler, las viviendas turísticas y los indicadores del IECA cuentan por contorno y siguen con el de su año: en esas secciones la ficha avisa de que el valor es de otro territorio.
+- **Qué cifras cambian.** Ninguna de las que dan las fuentes. Cambian 188 densidades de 37 secciones (Vícar 01-011 en 2020, de 10.287,1 a 263,6 habitantes por km²) y 1.521 valores de ámbitos propios (La Gangosa-Vistasol en 2020, renta por persona de 8.169 a 7.546 €).
+- **Cómo se decide.** Se sitúan en el mapa los portales que el callejero del INE da a cada sección, con 281.775 direcciones del Sistema Cartográfico Nacional. Un contorno se corrige si deja fuera más de la mitad de los portales de la sección, o al menos la quinta parte y la densidad sale vez y media mayor o menor, y el posterior los devuelve a su sección sin cambiar el suelo del grupo. El guion se para si falta o sobra algún caso, y Método enseña también las catorce filas que no se corrigen y por qué.
+- **Lo que sigue igual.** El índice de nivel y trayectoria no se calcula en nueve de esas secciones: una de sus tres tasas, la del IECA, va por contorno.
+- Regla E18 del comprobador, siete pruebas de la cadena, una de navegador y `scripts/atlas-auditoria6/`.
+
+### Segunda entrega: lo demás
+- **«Atrás» vuelve a la vista anterior (H29).** Hasta ahora llevaba a la portada desde cualquier sitio. Cada cambio de unidad, indicador, nivel, periodo o pestaña es una entrada del historial. Los tramos, los mínimos, la comparación y el idioma solo cambian la dirección, para no tener que pulsar muchas veces.
+- **Cambiar de unidad muy deprisa (H28).** Con un cambio cada 120 ms, la Ficha daba en 5 de 52 un error de Leaflet, sin efecto en lo que se ve: quedaba pedido el redibujado de un mapa ya retirado. Ahora, 0 de 312.
+- **Colores que separan lo mismo (H31).** En 44 mapas por sección de grupos pequeños (la mayoría, de nacionalidad por país), dos personas bastaban para cambiar de color: las 28 secciones con una persona de Mauritania salían en tres colores en 2025. La leyenda, y la imagen que se descarga, lo avisan cuando pasa, en cualquier nivel y con cualquier corte. Los cortes no cambian. El cociente de localización lleva la misma cautela.
+- **Años que se salen de la serie (H32).** Si la renta de una unidad cambia en un año más de 15 puntos por encima o por debajo de la mediana de las de su nivel, y su contorno no ha cambiado, la evolución lo dice con las dos cifras: Tíjola 01-001 pasa de 8.872 € en 2016 a 5.529 en 2017 y 9.490 en 2018. En la renta neta por persona son 25 saltos de 17 secciones. Las prestaciones por desempleo dicen que en 2020 y 2021 incluyen las de los ERTE, con el enlace a la metodología del INE y a la Agencia Tributaria. Ningún dato cambia.
+- **Senado y Congreso del mismo día (H12).** En 16 secciones, cuatro por convocatoria, la participación en uno y otro difiere en más de 5 puntos con el mismo censo: Adra 01-004, en abril de 2019, 553 votantes al Senado y 1.111 al Congreso. La participación y la abstención del Senado las nombran, con sus recuentos.
+- **Imprimir (H34).** Método se imprimía entero aunque estuviera plegado: 241 páginas, tres de cada cuatro de la tabla de fuentes. Plegada, la tabla deja en su lugar una línea que lo dice, y Método queda en 62. Al imprimir desde el menú del navegador con el tema oscuro, el mapa y su leyenda salían con los tonos al revés, la renta más alta en el más claro. Ahora salen en el mismo orden que con el botón «Imprimir» o con Ctrl+P, que ya lo hacían bien.
+- **Ficha para buscadores (H33).** El JSON-LD citaba tres de los cinco organismos de los que salen las cifras. Se añaden el Ministerio del Interior y la Junta de Andalucía (SIEL), con las direcciones que ya enlaza el pie.
+- **Sin JavaScript y campos vacíos (H35).** Sin JavaScript quedaba escrito para siempre «Cargando los datos de la unidad…», con controles que no responden: ahora quedan el título, qué contiene, el aviso y la atribución. El borde de los campos tenía con lo que lo rodea un contraste de 1,3 en claro y 1,35 en oscuro; ahora llega al menos a 3 en todos, que es lo que pide la norma (WCAG 1.4.11).
+- **La dirección sigue a la vista (H11).** Al pasar a un nivel que no tiene el ámbito elegido en el ranking, la dirección seguía nombrando el anterior (`~r=municipio.500` en la provincia). Abría la misma vista, pero no decía lo que se ve.
+- **Cómo colaborar (PR 15).** [`CONTRIBUTING.md`](CONTRIBUTING.md), código de conducta y tres plantillas de incidencia: error en un dato, propuesta de indicador o fuente y «lo uso en…». Los textos, que eran del 18 de diciembre, llevan el nombre y las direcciones de hoy, la regla de los agregados con «≤» y «≥» y el seccionado que usa cada fuente.
+
+### Primera entrega: en la página
 - **Brechas en puntos (H27).** La diferencia entre dos brechas de pobreza o de estudios se daba en porcentaje relativo y, con una referencia negativa, con el signo al revés: El Ejido Centro (1,9 puntos) salía «−337,5 %» respecto a El Ejido (−0,8). Pasaba en 801 de las 35.750 comparaciones de brechas que escribe la página; ahora se restan y se dan en puntos («+2,7 puntos»). El eje del índice de precios del alquiler (2015 = 100) ya no dice «%».
 - **Porcentajes de nacionalidad en puntos (H39).** La página dice que los porcentajes se comparan en puntos, y 52 de 304 se comparaban en porcentaje: «20,07 %, un 131,2 % superior al de la provincia». Ahora dice «11,39 puntos por encima del de la provincia».
 - **Signo doble (H37).** La diferencia entre dos trayectorias se escribía con dos signos, «−+8,5 puntos», en 5.195 comparaciones.
@@ -20,12 +40,12 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 - **Carga (H24).** Los módulos se piden a la vez que los datos y no después y de uno en uno.
 - **Buscadores (H09).** `robots.txt`, `sitemap.xml`, página 404 propia y direcciones alternativas para la versión en inglés. Solo sirven en atlasalmeria.es.
 
-### En la cadena y la vigilancia
+### Primera entrega: en la cadena y la vigilancia
 - **Etiquetas y unidades de la fuente (H05).** Una categoría renombrada, una nota desconocida o un cambio de euros a miles paran la actualización con su motivo. De 14 cambios simulados, antes pasaban 6 sin aviso; ahora 5 se paran y el sexto, dos etiquetas permutadas, sale en el informe.
 - **Año incompleto (H06).** Un año nuevo que llega sin secciones o sin distritos queda pendiente, y el informe de la actualización tiene un apartado con lo ya publicado que cambia.
 - **Vigilancia (H04).** Si una fuente contesta con una página de error o un fichero cortado, las demás se siguen comprobando; un fallo imprevisto deja la ejecución en rojo y abre incidencia.
 
-### En las pruebas y el repositorio
+### Primera entrega: en las pruebas y el repositorio
 - `pruebas/navegador/auditoria6.mjs` y `pruebas/cadena/pruebas.py`, nuevas, con un paso en los flujos.
 - Una sola versión de Node en los flujos, la 22: la 20 no tiene soporte desde abril de 2026 (H23).
 - Archivadas la prueba del cliente del IECA y su configuración, que `datos/comprobaciones.json` nombraba y no estaban (H14).

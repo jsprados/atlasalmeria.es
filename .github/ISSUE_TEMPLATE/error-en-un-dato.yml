@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Gracias por avisar. Para poder comprobarlo hace falta saber qué valor, dónde y frente a qué fuente. Antes de enviar, revisa en [CONTRIBUTING](https://github.com/jsprados/almeria-por-secciones/blob/main/CONTRIBUTING.md#cómo-informar-de-un-error-en-un-dato) los casos que no son errores: secreto estadístico (ocultos y cotas «≤» o «≥»), seccionado del año y agregados propios.
+        Gracias por avisar. Para poder comprobarlo hace falta saber qué valor, dónde y frente a qué fuente. Antes de enviar, revisa en [CONTRIBUTING](https://github.com/jsprados/atlasalmeria.es/blob/main/CONTRIBUTING.md#cómo-informar-de-un-error-en-un-dato) los casos que no son errores: secreto estadístico (ocultos y cotas «≤» o «≥»), seccionado de cada fuente y agregados propios.
 
         Esta incidencia es pública: no escribas datos personales.
   - type: input
@@ -43,8 +43,8 @@ body:
     id: enlace
     attributes:
       label: Enlace con la vista
-      description: Copia la dirección de la barra del navegador, o la que da el botón «Copiar enlace» en la versión en Claude.
-      placeholder: "https://jsprados.github.io/almeria-por-secciones/#renta-rnp-municipio-04013-2024"
+      description: Copia la dirección de la barra del navegador, o la que da el botón «Copiar enlace» si usas la versión en Claude.
+      placeholder: "https://atlasalmeria.es/#renta-rnp-municipio-04013-2024"
     validations:
       required: true
   - type: input

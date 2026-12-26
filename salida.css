@@ -32,9 +32,10 @@ html.imprimiendo :is(#barra,.ctl,.wz,#legm,.trf,#amb,.rkf,#rka,#rkcp,.cmpv,.salt
 /* los colores de fondo llevan información (leyenda, barras, pirámide): se imprimen aunque el navegador no tenga marcada esa opción */
 html.imprimiendo *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 html.imprimiendo body{background:#fff}
-/* sin preparación y con tema oscuro, el navegador imprime la hoja de estilos en claro, pero los colores que el gráfico de
-   evolución calculó al pintarse siguen siendo los del tema oscuro (tinta casi blanca): se invierten para que se lean en el papel */
-@media print{html.imprimiendo.oscura #view :is(.fig>svg,#evb .leg .sw){filter:invert(1) hue-rotate(180deg)}}
+/* sin preparación y con tema oscuro, el navegador imprime la hoja de estilos en claro, pero los colores que el mapa, su leyenda y el
+   gráfico de evolución calcularon al pintarse siguen siendo los del tema oscuro: se invierten, para que en el papel la clase más alta
+   sea la más oscura, como al imprimir con el botón, y las líneas se lean (H34) */
+@media print{html.imprimiendo.oscura #view :is(.fig>svg,.leg .sw,.leaflet-overlay-pane){filter:invert(1) hue-rotate(180deg)}}
 /* el gráfico reducido no deja hueco debajo: la caja toma la proporción que js/salida.js anota al fijar el viewBox */
 @media print{html.imprimiendo .fig{height:auto}}
 /* sin márgenes laterales propios (dependen del ancho de la ventana y el papel ya trae los suyos): así la preparación y el papel miden lo mismo */
