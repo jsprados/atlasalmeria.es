@@ -407,7 +407,10 @@ const IND={
  rbh:{t:'Renta bruta media por hogar',f:eur,u:'€',src:[AP('rbh',LOW)],agg:true,der:AGGH('rbh')+PRVP('rbh')},
  fsal:{t:'Peso de los salarios en la renta',ts:'Salario',f:pct,u:'%',src:[A('fsal',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fsal')},
  fpen:{t:'Peso de las pensiones en la renta',ts:'Pensiones',f:pct,u:'%',src:[A('fpen',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fpen')},
- fdes:{t:'Peso de las prestaciones por desempleo en la renta',ts:'Prestaciones por desempleo',f:pct,u:'%',src:[A('fdes',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fdes')},
+ // H32: hito, lo que hay que saber de unos años concretos: p, los periodos; b y t, el texto; e, sus enlaces, que están también en datos/enlaces.json para que se comprueben cada lunes
+ fdes:{t:'Peso de las prestaciones por desempleo en la renta',ts:'Prestaciones por desempleo',f:pct,u:'%',src:[A('fdes',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fdes'),
+  hito:{p:['2020','2021'],b:'En 2020 y 2021, también los ERTE.',t:'Las prestaciones que se cobraron por un ERTE durante la pandemia cuentan aquí como prestaciones por desempleo: se declaran en la misma clave del modelo 190, la C.',
+   e:[['la metodología del INE (tabla A1.2, PDF)','https://www.ine.es/metodologia/metodologia_adrh.pdf'],['la Agencia Tributaria','https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/Publicaciones/sites/mercado/2020/docfea85ef806412a0a9ea032cc2125f9814dc9bb19.html']]}},
  fopr:{t:'Peso de otras prestaciones en la renta',ts:'Otras prestaciones',f:pct,u:'%',src:[A('fopr',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fopr')},
  fotr:{t:'Peso de otros ingresos en la renta',ts:'Otros ingresos',f:pct,u:'%',src:[A('fotr',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fotr')},
  itniv:{t:'Nivel 2022-2024 (posición media entre las secciones)',ts:'Nivel',f:d1,u:'posición de 0 a 100',src:[IT('itniv')],der:ITD,aviso:ITAV},

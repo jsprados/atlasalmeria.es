@@ -214,7 +214,7 @@ footer{padding-top:8px;padding-bottom:16px}footer p{margin:0;max-width:110ch;fon
 @media(min-width:1200px){#fuel{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#fuel section{max-width:none}#fuel section:first-child ul{columns:2;column-gap:36px}}
 #fuel h2{margin:0 0 4px;font-size:12px;line-height:inherit;color:var(--ink)}#fuel p{max-width:none;font-size:12px}
 #fuel ul{margin:0;padding-left:1em;list-style-type:'- '}#fuel li{margin:0 0 6px;break-inside:avoid}#fuel b{color:var(--ink)}
-#fuel a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:2px}
+#fuel a,#evhito a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:2px}
 #fuel button.lnk{min-height:0;display:inline;font-weight:400;line-height:inherit;color:var(--ink);text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:2px}
 @media(pointer:coarse){#fuentes{line-height:2}}
 

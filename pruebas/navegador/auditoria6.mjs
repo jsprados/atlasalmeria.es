@@ -540,6 +540,25 @@ PRUEBAS.H31 = { t: 'La leyenda avisa cuando el color separa unidades con las mis
   return r;
 } };
 
+// ---------- H32: un cambio de un año que el contorno no explica lleva su nota, y las prestaciones por desempleo de 2020 y 2021, la de los ERTE
+PRUEBAS.H32 = { t: 'La evolución anota los saltos de renta de un año y los ERTE de 2020 y 2021', f: async () => {
+  const lee = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), D = lee('datos/rnp.json'), an = D.anios.map(String), r = {};
+  const nota = v => con(v, async p => { await p.waitForFunction(() => window.CSG !== undefined || typeof CSG !== 'undefined' && CSG); await estable(p); return p.evaluate(() => ({ salto: document.getElementById('evsalto')?.innerText || '', erte: document.getElementById('evhito')?.innerText || '', enlaces: [...document.querySelectorAll('#evhito a')].map(a => a.href) })); });
+  const pct = x => Math.abs(x).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), va = x => `${x < 0 ? 'baja' : 'sube'} un ${pct(x)} %`;
+  // las dos cifras de cada año, contadas otra vez desde el fichero
+  const cambio = (lv, c, y) => { const i = an.indexOf(y), t = f => 100 * (f[i][0] / f[i - 1][0] - 1), V = Object.values(D.valores[lv]).filter(f => f[i]?.[1] === 'dato' && f[i - 1]?.[1] === 'dato').map(t).sort((a, b) => a - b), n = V.length; return [t(D.valores[lv][c]), (V[(n - 1) >> 1] + V[n >> 1]) / 2]; };
+  for (const [lv, c, ys] of [['seccion', '0409201001', ['2017', '2018']], ['municipio', '04092', ['2017', '2018']], ['seccion', '0407901017', ['2023', '2024']]]) {
+    const x = await nota(`#renta-rnp-${lv}-${c}-2024`); debe(x.salto, `${c}: la evolución no dice nada del salto de ${ys.join(' y ')}`);
+    for (const y of ys) { const [a, m] = cambio(lv, c, y); debe(Math.abs(a - m) > 15 && x.salto.includes(va(a)) && x.salto.includes(va(m)), `${c}, ${y}: ${a.toFixed(1)} y ${m.toFixed(1)} % no cuadran con la nota: ${x.salto}`); }
+    debe(/no la corrige/.test(x.salto) && !x.erte, `${c}: ${x.salto} ${x.erte}`); r[c] = x.salto;
+  }
+  // sin salto, o con un cambio de contorno que puede explicarlo (Níjar 03-001, seccionado de 2023), no hay nota
+  for (const v of ['#renta-rnp-seccion-0401301002-2024', '#renta-rnp-seccion-0406603001-2024', '#renta-gini-seccion-0409201001-2024', '#renta-rnp-provincia-04-2024']) { const x = await nota(v.replace('#renta-gini', '#desig-gini')); debe(!x.salto, `${v}: sale una nota que no toca: ${x.salto}`); }
+  const E = lee('datos/enlaces.json').fuentes.adrh.mas?.flatMap(m => m.enlaces.map(e => e.url)) || [];
+  for (const v of ['#renta-fdes-provincia-04-2020', '#renta-fdes-seccion-0401301001-2024']) { const x = await nota(v); debe(/ERTE/.test(x.erte) && x.enlaces.length === 2 && x.enlaces.every(u => E.includes(u)), `${v}: falta la nota de los ERTE o un enlace que no está en datos/enlaces.json: ${x.erte} ${x.enlaces}`); r.erte = x.erte; }
+  debe(!(await nota('#renta-fpen-provincia-04-2020')).erte, 'la nota de los ERTE sale en las pensiones'); return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
