@@ -611,6 +611,25 @@ PRUEBAS.H34 = { t: 'Método se imprime sin la tabla de fuentes si está plegada,
   return { ...m, ...t };
 } };
 
+// ---------- H35: sin JavaScript no queda nada «cargando», y el borde de cada campo se distingue (WCAG 1.4.11: 3 a 1 con lo que toca)
+PRUEBAS.H35 = { t: 'Sin JavaScript no queda nada «cargando» y el borde de los campos llega a 3 a 1 en los dos temas', f: async () => {
+  const texto = await con('#renta-rnp-seccion-0401301001-2024', p => p.locator('body').innerText(), { sin: true, javaScriptEnabled: false });
+  debe(/necesita JavaScript/.test(texto) && !/Cargando/.test(texto), `sin JavaScript se lee «${texto.replace(/\s+/g, ' ').slice(-160)}»`);
+  let n = 0; const mal = new Map();
+  for (const colorScheme of ['light', 'dark']) for (const [v, ancho] of [['#renta-rnp-seccion-0401301001-2024', 1280], ['#renta-rnp-seccion-0401301001-2024', 360], ['#buscar-rnp-seccion-0401301001-2024', 1280], ['#zona-rnp-seccion-0401301001-2024', 1280]]) {
+    for (const x of await con(v, p => p.evaluate(() => {
+      document.querySelectorAll('details').forEach(d => { d.open = true; });
+      const rgb = s => (s.match(/[\d.]+/g) || []).map(Number), luz = c => { const f = x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+      const razon = (a, b) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+      const fondo = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length === 3) return c; } return [255, 255, 255]; };
+      return [...document.querySelectorAll('input:not([type=range],[type=checkbox],[type=radio],[type=file]),select,textarea')].filter(e => e.offsetWidth && e.offsetHeight)
+        .map(e => { const b = rgb(getComputedStyle(e).borderTopColor); return [e.id || e.className || e.tagName, Math.min(razon(b, fondo(e.parentElement)), razon(b, fondo(e)))]; });
+    }), { colorScheme, ancho })) { n++; if (x[1] < 3) mal.set(`${x[0]} (${colorScheme === 'dark' ? 'oscuro' : 'claro'})`, x[1].toFixed(2)); }
+  }
+  debe(n > 60, `solo se han mirado ${n} campos`); debe(!mal.size, `${mal.size} campos con el borde por debajo de 3 a 1: ${[...mal].slice(0, 6).map(x => x.join(' ')).join(', ')}`);
+  return { campos: n };
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

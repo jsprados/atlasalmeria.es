@@ -40,6 +40,8 @@ if(new URLSearchParams(location.search).get('lang')==='en')document.documentElem
 {const l=document.createElement('link');l.rel='canonical';l.href='https://atlasalmeria.es/'+(document.documentElement.classList.contains('ingles')?'?lang=en':'');document.head.append(l)}
 </script>
 <link rel="stylesheet" href="estilos.css">
+<!-- H35 (Auditoría 6): sin JavaScript no hay nada que cargar ni controles que respondan; quedan el título, las fuentes, el aviso y la atribución -->
+<noscript><style>#barra,#wl,#head,#main,#fuentes,.saltar{display:none}</style></noscript>
 </head>
 <body>
 <a class="saltar" href="#main"><span class="tes">Saltar al contenido</span><span class="ten" lang="en">Skip to content</span></a>
