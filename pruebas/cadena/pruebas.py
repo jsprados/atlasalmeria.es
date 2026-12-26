@@ -32,6 +32,7 @@ import actualiza  # noqa: E402
 import adrh  # noqa: E402
 import altas  # noqa: E402
 import censo  # noqa: E402
+import comprueba_enlaces as enlaces  # noqa: E402
 import ine  # noqa: E402
 import vigila_fuentes as vigila  # noqa: E402
 
@@ -332,6 +333,36 @@ class Vigilancia(unittest.TestCase):
 
     def test_una_orden_mal_escrita_no_sale_como_servidor_sin_respuesta(self):
         self.assertEqual(self.orden('--no-existe'), 3)
+
+
+class Enlaces(unittest.TestCase):
+    """Un enlace falla si su página no dice lo que tiene que decir las dos veces que se pide, y el aviso cuenta qué página ha llegado."""
+    BUENA = b'<html><head><title>Portal</title></head><body><h1>ARCIPRESTAZGOS</h1></body></html>'
+    MALA = b'<html><head><title>Un momento&hellip;</title></head><body><script>var arciprestazgo = 1</script></body></html>'
+
+    def pide(self, *respuestas, url='https://ejemplo.es/'):
+        cola = list(respuestas)
+        with mock.patch('urllib.request.urlopen', lambda *_, **__: Respuesta(cola.pop(0))), mock.patch('time.sleep'):
+            r = enlaces.comprueba(vigila.Red(), url, ['Arciprestazgo'])
+        return *r, len(cola)
+
+    def test_bien_a_la_primera(self):
+        self.assertEqual(self.pide(self.BUENA, self.MALA), ('bien', '', 1))
+
+    def test_bien_a_la_segunda_y_lo_dice(self):
+        estado, detalle, quedan = self.pide(self.MALA, self.BUENA)
+        self.assertEqual((estado, quedan), ('bien', 0))
+        self.assertIn('ha llegado «Un momento…»', detalle)
+
+    def test_mal_las_dos_veces(self):
+        estado, detalle, _ = self.pide(self.MALA, self.MALA)
+        self.assertEqual(estado, 'falla')
+        self.assertIn('no dice: Arciprestazgo; ha llegado «Un momento…»', detalle)
+
+    def test_otra_pagina_donde_iba_un_json(self):  # paraba el programa, y los demás enlaces se quedaban sin mirar
+        estado, detalle, _ = self.pide(self.MALA, self.MALA, url='https://ejemplo.es/badea/operaciones/consulta/anual/1?CodOper=b3')
+        self.assertEqual(estado, 'falla')
+        self.assertIn('ha llegado «Un momento…»', detalle)
 
 
 class Contornos(unittest.TestCase):
