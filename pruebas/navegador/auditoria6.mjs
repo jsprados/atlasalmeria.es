@@ -574,6 +574,17 @@ PRUEBAS.H32 = { t: 'La evolución anota los saltos de renta de un año y los ERT
   debe(!(await nota('#renta-fpen-provincia-04-2020')).erte, 'la nota de los ERTE sale en las pensiones'); return r;
 } };
 
+// ---------- H33: la ficha para buscadores cita a todos los organismos de los que salen las cifras, los que enlaza el pie
+PRUEBAS.H33 = { t: 'El JSON-LD cita a los organismos que enlaza el pie de fuentes', f: async () => {
+  const lee = f => fs.readFileSync(path.join(DIR, f), 'utf8'), casa = u => { const h = new URL(u).hostname; return h.split('.').slice(h.endsWith('.gob.es') ? -3 : -2).join('.'); };
+  const E = JSON.parse(lee('datos/enlaces.json')).fuentes, ld = JSON.parse(lee('index.html').split('<script type="application/ld+json">')[1].split('</script>')[0]);
+  // las fuentes de las cifras, no las de las delimitaciones (BOJA, BOE, Diócesis, Wikimedia y planes locales) ni la norma de Eurostat
+  const pie = [...new Set(['adrh', 'censo', 'padron', 'vt', 'cpv21', 'epabra', 'alq', 'ipva', 'sima', 'simap', 'est', 'elec', 'bbvv'].flatMap(k => E[k].enlaces.map(x => casa(x.url))))].sort();
+  const cita = ld.isBasedOn.map(casa), faltan = pie.filter(h => !cita.includes(h));
+  debe(pie.length >= 5, `el pie solo enlaza ${pie.length} organismos`); debe(!faltan.length, `el JSON-LD no cita: ${faltan.join(', ')}`);
+  return { pie, cita };
+} };
+
 // ---------- H34: plegada, la tabla de fuentes de Método (tres de cada cuatro páginas) no se imprime; y al imprimir desde el menú del
 // navegador con tema oscuro, el mapa y su leyenda conservan el orden de los tonos: la clase más alta, la más oscura
 PRUEBAS.H34 = { t: 'Método se imprime sin la tabla de fuentes si está plegada, y el mapa, con el orden de tonos del tema claro', f: async () => {
