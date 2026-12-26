@@ -33,6 +33,8 @@ Errores (salida con código 1):
        cartografía que le toca, la ficha o Método no hablan de las mismas secciones, o una sección cambia de superficie en la
        mitad o más con la misma población, en una fuente que cuenta por código, y nadie ha mirado por qué. Se mira con
        scripts/atlas-auditoria6/prueba_portales.py y se anota en CASOS o en REVISADOS de contornos_corregidos.py
+  E19  las licencias no dicen lo mismo en todas partes: la de los datos es una sola en CITATION.cff, .zenodo.json y el JSON-LD de
+       index.html, y las notas de .zenodo.json y README.md dan la del código para los mismos ficheros y para toda carpeta que lo tenga
 Avisos (no cambian el código de salida):
   A01  fichero de datos/ que el manifiesto no lista (auxiliares conocidos aparte)
   A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo), salvo las de COTAS_SIN_VALOR_EN_ORIGEN,
@@ -62,6 +64,7 @@ ESTADOS = {'dato', 'cota_inferior', 'cota_superior', 'oculto', 'sin_dato', 'no_p
 SIN_VALOR = {'oculto', 'sin_dato', 'no_procede', 'no_calculable'}
 COTAS = {'cota_inferior', 'cota_superior'}
 DE_AGREGADOS = {'den', 'rrh', 'bpn', 'bps'}
+CODIGO = {'.py', '.js', '.mjs', '.sh'}  # E19; vendor/ conserva las licencias de sus autores
 SALTO, MISMA = 1.5, 1.25  # E18: veces que cambia la superficie, y las que como mucho cambia la población
 COD_INE = {'provincia': r'04', 'municipio': r'04\d{3}', 'distrito': r'04\d{5}', 'seccion': r'04\d{8}'}
 PROPIOS = {'comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis'}
@@ -350,6 +353,9 @@ def main():
     if len({x for x in V.values() if x}) > 1:
         E('E13', 'CHANGELOG.md', 'versiones distintas: ' + ', '.join(f'{n} {x}' for n, x in V.items()))
     info.append('versión de los metadatos: ' + ', '.join(f'{n} {x}' for n, x in V.items()))
+
+    # E19: las licencias
+    info.append('licencias: ' + licencias(R, E))
     return fin(err, av, info, salida)
 
 
@@ -396,33 +402,55 @@ def lee_modulo(nombre):
         sys.path.pop(0)
 
 
+def lee(R, n):
+    """El texto de un fichero, o '' si no está."""
+    p = pathlib.Path(R, n)
+    return p.read_text(encoding='utf-8') if p.exists() else ''
+
+
+def lee_json(t):
+    """El objeto que describe un texto JSON, o {} si no se puede leer."""
+    try:
+        return json.loads(t)
+    except ValueError:
+        return {}
+
+
+def ficha_buscadores(R):
+    """El JSON-LD de index.html."""
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', lee(R, 'index.html'), re.S)
+    return lee_json(m.group(1)) if m else {}
+
+
 def versiones(R):
     """E13: versión declarada en cada fichero de metadatos (None si no se encuentra)."""
-    def lee(n):
-        p = os.path.join(R, n)
-        if not os.path.exists(p):
-            return None
-        with open(p, encoding='utf-8') as f:
-            return f.read()
-    v = {}
-    t = lee('CITATION.cff')
-    m = t and re.search(r'^version:\s*["\']?([^"\'\s]+)', t, re.M)
-    v['CITATION.cff'] = m.group(1) if m else None
-    t = lee('.zenodo.json')
-    try:
-        v['.zenodo.json'] = json.loads(t).get('version') if t else None
-    except ValueError:
-        v['.zenodo.json'] = None
-    t = lee('index.html')
-    m = t and re.search(r'<script type="application/ld\+json">(.*?)</script>', t, re.S)
-    try:
-        v['index.html (JSON-LD)'] = json.loads(m.group(1)).get('version') if m else None
-    except ValueError:
-        v['index.html (JSON-LD)'] = None
-    t = lee('CHANGELOG.md')
-    m = t and re.search(r'^##\s+(\d+\.\d+\.\d+)\b', t, re.M)
-    v['CHANGELOG.md'] = m.group(1) if m else None
-    return v
+    cff = re.search(r'^version:\s*["\']?([^"\'\s]+)', lee(R, 'CITATION.cff'), re.M)
+    cambios = re.search(r'^##\s+(\d+\.\d+\.\d+)\b', lee(R, 'CHANGELOG.md'), re.M)
+    return {'CITATION.cff': cff and cff.group(1), '.zenodo.json': lee_json(lee(R, '.zenodo.json')).get('version'),
+            'index.html (JSON-LD)': ficha_buscadores(R).get('version'), 'CHANGELOG.md': cambios and cambios.group(1)}
+
+
+def licencias(R, E):
+    """E19. Devuelve lo que se declara, para el informe."""
+    zenodo, ld = lee_json(lee(R, '.zenodo.json')), ficha_buscadores(R).get('license') or []
+    cff = re.search(r'^license:(.*(?:\n[ \t]*-.*)*)', lee(R, 'CITATION.cff'), re.M)
+    datos = {'CITATION.cff': re.findall(r'[A-Za-z][\w.-]+', cff.group(1) if cff else ''), '.zenodo.json': [zenodo.get('license') or ''],
+             'index.html (JSON-LD)': [ld] if isinstance(ld, str) else ld}
+    # la del JSON-LD es una dirección: creativecommons.org/licenses/by-sa/4.0/ es cc-by-sa-4.0
+    datos = {n: ' o '.join(re.sub(r'^https://creativecommons\.org/licenses/([\w-]+)/([\d.]+)/$', r'cc-\1-\2', x).lower() for x in xs) for n, xs in datos.items()}
+    if len(set(datos.values())) > 1 or not re.fullmatch(r'[\w.-]+', datos['CITATION.cff']):
+        E('E19', 'CITATION.cff', 'la licencia de los datos tiene que ser una sola, la misma en los tres: ' + '; '.join(f'{n}, {x or "ninguna"}' for n, x in datos.items()))
+    codigo = {}
+    for n, t in (('README.md', lee(R, 'README.md').partition('\n## Licencia\n')[2]), ('.zenodo.json', zenodo.get('notes', ''))):
+        m = re.search(r'código \(([^)]*)\)', t, re.I)
+        codigo[n] = set(re.findall(r'[\w-]+(?:\.\w+|/)', m.group(1) if m else ''))
+    carpetas = {p.name + '/' for p in pathlib.Path(R).iterdir()
+                if p.is_dir() and not p.name.startswith('.') and p.name != 'vendor' and any(x.suffix in CODIGO for x in p.rglob('*'))}
+    for n, declara in codigo.items():
+        faltan = sorted((carpetas | set.union(*codigo.values())) - declara)
+        if faltan:
+            E('E19', n, 'no dice qué licencia lleva el código de ' + ', '.join(faltan))
+    return f'datos, {datos["CITATION.cff"]}; código, el de {", ".join(sorted(codigo["README.md"]))}'
 
 
 def fin(err, av, info, salida):

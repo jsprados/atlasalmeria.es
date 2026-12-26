@@ -394,5 +394,53 @@ class Contornos(unittest.TestCase):
         self.assertEqual(vigila.ultimo_seccionado(m), 2026)
 
 
+class Licencias(unittest.TestCase):
+    """H33: los datos llevan una sola licencia, la misma en todas partes, y ninguna carpeta con código se queda sin la suya."""
+
+    def comprueba(self, fichero=None, antes='', despues='', carpeta=None):
+        """Errores E19 del comprobador en una copia de los metadatos con un texto cambiado o con una carpeta de código más."""
+        import comprueba_repositorio
+        errores = []
+        with tempfile.TemporaryDirectory() as d:
+            for n in ('CITATION.cff', '.zenodo.json', 'index.html', 'README.md'):
+                with open(os.path.join(REPO, n), encoding='utf-8') as f:
+                    t = f.read()
+                if n == fichero:
+                    self.assertEqual(t.count(antes), 1)
+                    t = t.replace(antes, despues)
+                with open(os.path.join(d, n), 'w', encoding='utf-8') as f:
+                    f.write(t)
+            if carpeta:
+                os.mkdir(os.path.join(d, carpeta))
+                open(os.path.join(d, carpeta, 'programa.py'), 'w').close()
+            comprueba_repositorio.licencias(d, lambda regla, fichero, detalle: errores.append(f'{fichero}: {detalle}'))
+        return errores
+
+    def test_dicen_lo_mismo(self):
+        import comprueba_repositorio
+        errores = []
+        comprueba_repositorio.licencias(REPO, lambda *e: errores.append(e))
+        self.assertEqual(errores, [])
+
+    def test_dos_licencias_en_la_cita(self):  # el formato las lee como «una u otra»
+        errores = self.comprueba('CITATION.cff', 'license: CC-BY-SA-4.0', 'license:\n  - CC-BY-SA-4.0\n  - MIT')
+        self.assertEqual(len(errores), 1)
+        self.assertIn('CITATION.cff, cc-by-sa-4.0 o mit', errores[0])
+
+    def test_otra_licencia_en_la_ficha_para_buscadores(self):
+        errores = self.comprueba('index.html', '"license": "https://creativecommons.org/licenses/by-sa/4.0/"', '"license": "https://creativecommons.org/licenses/by/4.0/"')
+        self.assertEqual(len(errores), 1)
+        self.assertIn('index.html (JSON-LD), cc-by-4.0', errores[0])
+
+    def test_una_carpeta_con_codigo_sin_licencia(self):
+        errores = self.comprueba(carpeta='nueva')
+        self.assertEqual([e.split(': ')[0] for e in errores], ['README.md', '.zenodo.json'])
+        self.assertTrue(all(e.endswith('nueva/') for e in errores), errores)
+
+    def test_readme_y_zenodo_nombran_lo_mismo(self):
+        errores = self.comprueba('.zenodo.json', 'pruebas/ y scripts/', 'scripts/')
+        self.assertEqual(errores, ['.zenodo.json: no dice qué licencia lleva el código de pruebas/'])
+
+
 if __name__ == '__main__':
     unittest.main(warnings='ignore')

@@ -2,7 +2,10 @@
 
 ## Después de la 1.5.1
 
-Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su commit y con una prueba que falla con la versión anterior. Salieron en dos entregas. La primera (v 1798285315-b863, PR 50) no cambia ningún valor de los datos: solo la diferencia entre dos brechas, que se escribía mal (H27), y la diferencia entre dos porcentajes de nacionalidad, que pasa a puntos (H39). La segunda cambia 188 densidades de sección y 1.521 valores de zonas y barrios, al poner cada sección en su sitio (H01).
+Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su commit y con una prueba que falla con la versión anterior. Salieron en tres entregas. La primera (v 1798285315-b863, PR 50) no cambia ningún valor de los datos: solo la diferencia entre dos brechas, que se escribía mal (H27), y la diferencia entre dos porcentajes de nacionalidad, que pasa a puntos (H39). La segunda cambia 188 densidades de sección y 1.521 valores de zonas y barrios, al poner cada sección en su sitio (H01). La tercera no cambia ningún dato.
+
+### Tercera entrega: licencias y enlaces
+- **Una licencia para los datos y otra para el código (H33).** `construir/` y `pruebas/` no declaraban ninguna: llevan MIT, como el resto del código, por decisión del autor. `CITATION.cff` y la ficha para buscadores (JSON-LD) listaban CC BY-SA 4.0 y MIT, y el formato de la cita entiende una lista como «una u otra» para todo el atlas: dicen solo CC BY-SA 4.0, como Zenodo. Los datos no cambian de licencia. La regla E19 del comprobador falla si esos ficheros y el README dejan de decir lo mismo, o si una carpeta con código se queda sin licencia.
 
 ### Cada sección, en su sitio (H01)
 - **Qué pasaba.** En catorce grupos de secciones de nueve municipios (Adra, Almería, Chirivel, Dalías, El Ejido, Gádor, Huércal de Almería, Vélez-Blanco y Vícar), el seccionado del INE de algunos años de 2011 a 2022 da a un código el contorno de la sección vecina o pone la linde en otro sitio, y uno posterior lo arregla. El Atlas, el Padrón y las elecciones cuentan por código, así que 3.516 cifras y 27 resultados electorales de 15 secciones se dibujaban en el sitio de otra. En EPABRA de 2022, 45 más: el IECA la calcula con el seccionado de 2022 y las altas y bajas del de 2023, y se dibujaba con el de 2023.
