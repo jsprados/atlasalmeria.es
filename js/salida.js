@@ -129,7 +129,7 @@ try {
   for (const x of leg) if (x.svg) x.img = await muestra(x.svg);
   const fam = getComputedStyle(DOC.body).fontFamily, c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`;
   const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
-  const pie = [fu, fat, `ATLAS ALMERÍA: Estadísticas interactivas por sección censal, ${urlVista()}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
+  const pie = [fu, $('legpa') && !$('legpa').hidden ? $('legpa').textContent : '', fat, `ATLAS ALMERÍA: Estadísticas interactivas por sección censal, ${urlVista()}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
   const ll = leg.flatMap(x => lineas(c0, x.t, W - 60).map((t, i) => ({ ...x, t, primera: i === 0 })));
   const H0 = 16 + tl.length * 22 + 6, H = H0 + Hm + 12 + ll.length * 19 + 10 + pie.length * 17 + 12;
   const cv = DOC.createElement('canvas'); cv.width = W * sc; cv.height = H * sc; const ctx = cv.getContext('2d'); ctx.scale(sc, sc);

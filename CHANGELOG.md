@@ -15,6 +15,7 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 ### Segunda entrega: lo demás
 - **«Atrás» vuelve a la vista anterior (H29).** Hasta ahora llevaba a la portada desde cualquier sitio. Cada cambio de unidad, indicador, nivel, periodo o pestaña es una entrada del historial. Los tramos, los mínimos, la comparación y el idioma solo cambian la dirección, para no tener que pulsar muchas veces.
 - **Cambiar de unidad muy deprisa (H28).** Con un cambio cada 120 ms, la Ficha daba en 5 de 52 un error de Leaflet, sin efecto en lo que se ve: quedaba pedido el redibujado de un mapa ya retirado. Ahora, 0 de 312.
+- **Colores que separan lo mismo (H31).** En 44 mapas por sección de grupos pequeños (la mayoría, de nacionalidad por país), dos personas bastaban para cambiar de color: las 28 secciones con una persona de Mauritania salían en tres colores en 2025. La leyenda, y la imagen que se descarga, lo avisan cuando pasa, en cualquier nivel y con cualquier corte. Los cortes no cambian. El cociente de localización lleva la misma cautela.
 
 ### Primera entrega: en la página
 - **Brechas en puntos (H27).** La diferencia entre dos brechas de pobreza o de estudios se daba en porcentaje relativo y, con una referencia negativa, con el signo al revés: El Ejido Centro (1,9 puntos) salía «−337,5 %» respecto a El Ejido (−0,8). Pasaba en 801 de las 35.750 comparaciones de brechas que escribe la página; ahora se restan y se dan en puntos («+2,7 puntos»). El eje del índice de precios del alquiler (2015 = 100) ya no dice «%».

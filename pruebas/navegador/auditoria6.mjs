@@ -514,6 +514,32 @@ PRUEBAS.H29 = { t: '«Atrás» y «Adelante» recorren las vistas, y los tramos,
   return r;
 } };
 
+// ---------- H31: si una o dos personas bastan para cambiar de color, la leyenda lo dice
+PRUEBAS.H31 = { t: 'La leyenda avisa cuando el color separa unidades con las mismas personas del grupo, y solo entonces', f: async () => {
+  const r = {};
+  for (const v of ['#nacion-np230-seccion-0401301001-2025', '#nacion-pp345-seccion-0401301001-2020', '#segreg-cnas-seccion-0401301001-2026', '#nacion-np126-municipio-04013-2025', '#nacion-np228-seccion-0401301001-2025', '#poblacion-ext-seccion-0401301001-2026']) {
+    const x = await con(v, p => p.evaluate(async () => {
+      // se vuelve a contar desde los ficheros: personas de la unidad = porcentaje × población, y anchura de cada clase en la unidad mediana
+      const { f, g } = srcFor(IND[S.i], effLv(), S.y), J = async n => { const p = M.ficheros[n]?.paquete, d = await (await fetch(`datos/${p || n}.json`)).json(); return p ? d.indicadores[n] : d; };
+      const [V, P] = await Promise.all([J(f), J(g === 'simap' ? 'ppob' : g === 'adrh' ? 'pob' : 'cpob')]), en = (d, c) => d.valores[effLv()][c]?.[d.anios.map(String).indexOf(String(S.y))], u = [];
+      lay.eachLayer(l => { const c = l.feature.properties.c, a = en(V, c), b = en(P, c); if (a?.[1] === 'dato' && b?.[1] === 'dato' && b[0]) u.push({ p: b[0], n: Math.round(a[0] * b[0] / 100), k: brk.clase(a[0]) }); });
+      const pob = u.map(x => x.p).sort((a, b) => a - b), m = (pob[(pob.length - 1) >> 1] + pob[pob.length >> 1]) / 2, w = Math.min(...brk.cortes.slice(1).map((c, i) => c - brk.cortes[i])) * m / 100;
+      const uno = u.filter(x => x.n === 1), a = document.querySelector('#legpa');
+      return { m: Math.round(m), w, conUna: uno.length, colores: new Set(uno.map(x => x.k)).size, aviso: a && !a.hidden ? a.textContent : '' };
+    }));
+    debe(x.m > 0 && x.w > 0, `${v}: no se ha podido medir`); debe(!!x.aviso === x.w < 2, `${v}: la clase más estrecha mide ${x.w.toFixed(2)} personas en la unidad mediana y ${x.aviso ? 'se avisa' : 'no se avisa'}`);
+    if (x.aviso) debe(x.aviso.includes(`${x.m.toLocaleString('es-ES', { useGrouping: 'always' })} habitantes`) && x.aviso.includes(x.w < 1 ? 'una persona más o menos basta' : 'dos personas más o menos bastan'), `${v}: el aviso no cuadra con lo medido (${x.m} habitantes, ${x.w.toFixed(2)} personas): ${x.aviso}`);
+    r[v] = { ...x, aviso: !!x.aviso, w: +x.w.toFixed(2) };
+  }
+  debe(r['#nacion-np230-seccion-0401301001-2025'].colores > 1, 'Mauritania ya no reparte en varios colores las secciones con una persona');
+  const im = await con('#nacion-np230-seccion-0401301001-2025', async p => { // la imagen del mapa, que se comparte suelta, lleva el mismo aviso
+    await p.evaluate(() => { window.__t = []; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.__t.push(t); return f.call(this, t, ...a); }; });
+    await p.click('#mapi'); await p.waitForSelector('#mapv img'); return p.evaluate(() => window.__t.join(' ').includes(document.querySelector('#legpa').textContent)); });
+  debe(im, 'la imagen del mapa no lleva el aviso');
+  const c = await con('#nacion-nq230-seccion-0401301001-2025', p => p.evaluate(() => document.querySelector('#view').innerText)); debe(/una o dos personas más o menos cambian mucho el cociente/.test(c), 'el cociente de localización no avisa de los grupos pequeños');
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

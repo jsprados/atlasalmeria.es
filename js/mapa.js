@@ -187,6 +187,14 @@ function tmPanel(k,E,v,F){const el=$('tramos');if(!el)return;if(E==='categorica'
 // P04: valores publicados que clasifica el mapa (los mismos que tomaba breaks(): estado «dato» y valor no nulo), de uno o varios periodos
 function valoresMapa(f,lv,ys){const D=cache['d:'+f],v=[];for(const y of ys){const i=D.ids.indexOf(String(y));for(const a of Object.values(D.valores[lv]||{}))if(a[i]&&a[
  i][1]==='dato'&&a[i][0]!=null)v.push(a[i][0])}return v}
+// H31: en un porcentaje sobre la población, si alguna clase mide menos de una o dos personas de la unidad mediana, unidades con las mismas
+// personas del grupo salen con colores distintos solo por su tamaño. Se avisa; los cortes no se tocan
+const SOBREP=new Set(['ext','m18','cnx','cm15','cm65','cmar','cafr','cnoe','cneu','cnaf','cnam','cnas','clr','cl1120','cl0110','cla01','clsv']);
+function avisoPersonas(k,s,lv,rs){
+ if(!brk||brk.cortes.length<2||IND[k].u!=='% de la población'&&!SOBREP.has(k))return '';
+ const P=rs.filter(([r,p])=>st(r)==='ok'&&st(p)==='ok'&&p[0]>0).map(x=>x[1][0]).sort((a,b)=>a-b),n=P.length,m=n?(P[(n-1)>>1]+P[n>>1])/2:0;if(!m)return '';
+ const w=Math.min(...brk.cortes.slice(1).map((c,i)=>c-brk.cortes[i]))*m/100;if(w>=2)return '';
+ return `Grupo pequeño: en una unidad de ${nf(Math.round(m))} habitantes, la mediana de las dibujadas, ${w<1?'una persona más o menos basta':'dos personas más o menos bastan'} para cambiar de color en alguna clase. Dos unidades con las mismas personas de este grupo pueden verse distintas solo porque una tiene más habitantes.`}
 async function thematic(k){
  const g=GEN,I=IND[k],lv=effLv();await loadInd(k);await LEAF;if(g!==GEN)return;const s=srcFor(I,lv,S.y);
  const E=escala(s),sy=srcYears(s,lv),fixed=E!=='categorica'&&CL==='fija'&&sy.length>1,bys=fixed?sy:[S.y];
@@ -246,6 +254,7 @@ async function thematic(k){
  h+=`<li><span></span><b>Unidades dibujadas</b><small>${codes.length}</small></li>`;
  $('leg').innerHTML=h;
  if($('legav')){const av=E!=='categorica'?avisoD2(X.hay!=null?X:extremos(s.f,lv,S.y),I,cotDe(s,lv)):'';$('legav').textContent=av;$('legav').hidden=!av}
+ if($('legpa')){const av=avisoPersonas(k,s,lv,codes.map(c=>[R(c),pobR(s,lv,c,S.y)]));$('legpa').textContent=av;$('legpa').hidden=!av}
  // cobertura: lo que no procede no cuenta como falta de dato
  const gy=geoYear(s,lv,S.y),gyT=gy?`, ${seccT(s,lv,S.y)}`:'',den=codes.length-n.np,cob=den?`${ok} de ${den} (${nf(100*ok/den,1)} %)`:'0',npT=n.np?`; no procede en ${n.np}`:'';
  $('legm').innerHTML=`${esc(s.fu+tabT(s)+orT(s,lv))}${gyT}${conCorr(s,lv,S.y)?AY('g:contorno_corregido','Contorno corregido'):''}. Con valor: ${cob}${npT}.${found||S.c===RC?'':` ${esc(nm(S.c))} no figura en el seccionado de este año.`}${E!==`categorica`&&sy.length>1?`<label class="lbl" for="cl" style="margin-top:6px">Tramos</label><select id="cl"><option value="anio"${CL===`anio`?` selected`:''}>Quintiles del ${esAnio(S.y)?'año':`periodo`} elegido</option><option value="fija"${CL===`fija`?` selected`:''}>Tramos fijos ${perC(sy[0])}-${perC(sy[sy.length-1])}, para comparar ${todosAnios(sy)?`años`:`periodos`}</option></select>`:''}`;
