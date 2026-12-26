@@ -170,6 +170,21 @@ PRUEBAS.H12 = { t: 'La vista avisa si la fuente da más votantes que electores',
   return r;
 } };
 
+// ---------- H12-SEN: y también si el Senado y el Congreso del mismo día no cuadran
+PRUEBAS['H12-SEN'] = { t: 'La vista del Senado nombra las unidades cuya participación difiere en más de 5 puntos de la del Congreso del mismo día', f: async () => {
+  const lee = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), r = {}; let n = 0;
+  for (const dia of ['20160626', '20190428', '20191110', '20230723']) {
+    const [A, B] = ['s', 'g'].map(t => lee(`datos/elec/${t}${dia}.json`)), q = (D, c, k) => D.valores.seccion[c]?.[D.campos.indexOf(k)];
+    const debeSalir = Object.keys(A.valores.seccion).filter(c => Math.abs(q(A, c, 'votantes') - q(B, c, 'votantes')) > .05 * q(A, c, 'censo')); n += debeSalir.length;
+    const t = await con(`#elec-epar-seccion-0401301001-s${dia}`, p => p.evaluate(L => ({ calc: document.getElementById('calc-i').textContent, nombres: L.map(c => nm(c)) }), debeSalir));
+    const m = /difiere en más de 5 puntos: (.*?)\. Son los recuentos/.exec(t.calc); debe(m, `Senado de ${dia}: no se avisa de ${t.nombres.join(', ')}`);
+    debe(t.nombres.every((x, i) => m[1].includes(`${x} (${q(A, debeSalir[i], 'votantes').toLocaleString('es-ES', { useGrouping: 'always' })}`)) && m[1].split(' (').length - 1 >= debeSalir.length, `Senado de ${dia}: el aviso no nombra a todas: ${m[1]}`); r[dia] = t.nombres;
+  }
+  debe(n === 16, `son ${n} secciones y eran 16`);
+  for (const v of ['#elec-epar-seccion-0401301001-g20190428', '#elec-eblc-seccion-0401301001-s20190428', '#elec-epar-provincia-04-s20190428']) debe(!/difiere en más de 5 puntos/.test(await con(v, p => p.evaluate(() => document.getElementById('calc-i').textContent))), `${v}: sale un aviso que no toca`);
+  return r;
+} };
+
 // ---------- H10: el nombre accesible de cada control contiene lo que se lee en él (WCAG 2.5.3)
 PRUEBAS.H10 = { t: 'El nombre accesible de los botones contiene su texto visible', f: async () => {
   const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8'), r = {}, movil = { ancho: 360, alto: 780, isMobile: true, hasTouch: true };
