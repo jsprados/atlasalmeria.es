@@ -12,6 +12,9 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 - **Lo que sigue igual.** El índice de nivel y trayectoria no se calcula en nueve de esas secciones: una de sus tres tasas, la del IECA, va por contorno.
 - Regla E18 del comprobador, siete pruebas de la cadena, una de navegador y `scripts/atlas-auditoria6/`.
 
+### Segunda entrega: lo demás
+- **Cambiar de unidad muy deprisa (H28).** Con un cambio cada 120 ms, la Ficha daba en 5 de 52 un error de Leaflet, sin efecto en lo que se ve: quedaba pedido el redibujado de un mapa ya retirado. Ahora, 0 de 312.
+
 ### Primera entrega: en la página
 - **Brechas en puntos (H27).** La diferencia entre dos brechas de pobreza o de estudios se daba en porcentaje relativo y, con una referencia negativa, con el signo al revés: El Ejido Centro (1,9 puntos) salía «−337,5 %» respecto a El Ejido (−0,8). Pasaba en 801 de las 35.750 comparaciones de brechas que escribe la página; ahora se restan y se dan en puntos («+2,7 puntos»). El eje del índice de precios del alquiler (2015 = 100) ya no dice «%».
 - **Porcentajes de nacionalidad en puntos (H39).** La página dice que los porcentajes se comparan en puntos, y 52 de 304 se comparaban en porcentaje: «20,07 %, un 131,2 % superior al de la provincia». Ahora dice «11,39 puntos por encima del de la provincia».

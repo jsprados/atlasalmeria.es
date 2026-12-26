@@ -479,6 +479,16 @@ PRUEBAS.H24 = { t: 'Los módulos se piden a la vez que los datos, una vez cada u
   return r;
 } };
 
+// ---------- H28: el mapa se retira sin dejar nada pedido
+PRUEBAS.H28 = { t: 'Cambiar de unidad muy deprisa no provoca errores', f: async () => {
+  const U0 = ['0401301001', '0401301002', '0401302001', '0401303001', '0401304001', '0401305001', '0401306001', '0401307001', '0490201001', '0407901001', '0410201001', '0406601001', '0400301002'], r = {};
+  // con() falla si hay una excepción: una vuelta cada 120 ms y otra cada 60
+  for (const v of ['ficha-rnp-seccion-@-2024', 'renta-rnp-seccion-@-2024']) r[v] = await con('#' + v.replace('@', U0[0]), async p => {
+    let n = 0; for (const ms of [120, 60, 120, 60]) for (const c of U0) { await p.evaluate(h => { location.hash = h; }, v.replace('@', c)); await p.waitForTimeout(ms); n++; }
+    const x = await estable(p); debe(x.estable, `${v}: la página no se estabiliza`); debe(x.foto.extra.hash.includes(U0.at(-1)), `${v}: queda en ${x.foto.extra.hash}`); return n; });
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

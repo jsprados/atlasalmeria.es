@@ -547,7 +547,8 @@ function prog(el,txt){if(!el)return null;return (n,t,fin)=>{const m=`${txt}: ${m
 // H03 (Auditoría 6): Leaflet pone un oyente de foco en cada polígono con rótulo y el navegador lo convierte en una parada del tabulador
 // sin nombre: 473 pulsaciones para salir de un mapa por sección. Se quita el oyente; con el teclado, las mismas cifras están en «Ver como
 // tabla», en el ranking y en el buscador, y el mapa se sigue moviendo con las flechas y los botones + y −
-const LEAF=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`vendor/leaflet/leaflet.min.js`;s.onload=()=>{L.Layer.include({_addFocusListenersOnLayer(){}});ok()};s.onerror=()=>ko(new Error(`no cargó la biblioteca de mapas Leaflet`));document.head.appendChild(s)});
+// H28 (Auditoría 6): si el mapa se retira justo después de cambiarlo, Leaflet 1.9.4 deja pedido el redibujado de un lienzo que ya no existe
+const LEAF=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`vendor/leaflet/leaflet.min.js`;s.onload=()=>{L.Layer.include({_addFocusListenersOnLayer(){}});const pinta=L.Canvas.prototype._redraw;L.Canvas.include({_redraw(){if(this._ctx)pinta.call(this)}});ok()};s.onerror=()=>ko(new Error(`no cargó la biblioteca de mapas Leaflet`));document.head.appendChild(s)});
 // H19 (Auditoría 6): la caja de una tabla que no cabe se puede enfocar, con el título de la tabla por nombre, para desplazarla con las
 // flechas (Safari no lo hace por su cuenta). Solo mientras desborda: donde la tabla cabe no añade paradas al tabulador
 const DESB=new ResizeObserver(es=>{for(const {target:d} of es){const s=d.scrollWidth>d.clientWidth;if(s===(d.tabIndex===0))continue;

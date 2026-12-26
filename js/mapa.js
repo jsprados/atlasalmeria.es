@@ -73,7 +73,7 @@ async function locator(){
  true});l.on('click',()=>{S.c=f.properties.c;S.l=lv;go()})}}).addTo(map);
  await context();if(g!==GEN)return;SELC=css('--acc');let sel=null;lay.eachLayer(l=>{const c=l.feature.properties.c;if(S.c===RC||c===S.c){l.setStyle({fillColor:SELC,
  fillOpacity:.8,color:SELC,weight:1.5});sel=sel?sel.extend(l.getBounds()):l.getBounds()}});
- map.fitBounds(lay.getBounds(),{padding:[8,8]});if(sel&&S.c!==RC)setTimeout(()=>(QUIETO()?map.fitBounds(sel,{maxZoom:12,padding:[40,40],animate:false}):map.flyToBounds(sel,{maxZoom:12,padding:[40,40],duration:.6})),150);
+ map.fitBounds(lay.getBounds(),{padding:[8,8]});if(sel&&S.c!==RC)setTimeout(()=>{if(map===m0)QUIETO()?map.fitBounds(sel,{maxZoom:12,padding:[40,40],animate:false}):map.flyToBounds(sel,{maxZoom:12,padding:[40,40],duration:.6})},150);
 }
 // P04-clasificacion-inicio
 // Clasificación del mapa (P04: H04, H05 y parte de H16). Bloque sin dependencias de la página: scripts/comprobar_clases.cjs
@@ -220,8 +220,8 @@ async function thematic(k){
  opacity:1,fill:false}}).addTo(map)}
  map.fitBounds(sinL?lay.getBounds().extend(sinL.getBounds()):lay.getBounds(),{padding:[8,8]});let found=!!S.fb;
  // el acento queda para la unidad elegida
- lay.eachLayer(l=>{if(l.feature.properties.c===S.c){found=true;l.setStyle({color:SELC,weight:3,opacity:1});l.bringToFront();if(LV[lv].acercar)setTimeout(()=>
- (QUIETO()?map.fitBounds(l.getBounds(),{maxZoom:13,padding:[60,60],animate:false}):map.flyToBounds(l.getBounds(),{maxZoom:13,padding:[60,60],duration:.6})),150)}});
+ lay.eachLayer(l=>{if(l.feature.properties.c===S.c){found=true;l.setStyle({color:SELC,weight:3,opacity:1});l.bringToFront();if(LV[lv].acercar)setTimeout(()=>{if(g===GEN)
+ QUIETO()?map.fitBounds(l.getBounds(),{maxZoom:13,padding:[60,60],animate:false}):map.flyToBounds(l.getBounds(),{maxZoom:13,padding:[60,60],duration:.6})},150)}});
  const pan=css('--pan'),ink=css('--ink'),na=css('--na');let h,ok;
  if(E==='categorica'){
   // P04: leyenda de categorías en el orden del fichero, solo las que aparecen, con su recuento; el resto, en «otras»; los empates, aparte
