@@ -1,6 +1,6 @@
 {
  "descripcion": "Enlaces de las fuentes que muestra el pie de la página («Fuentes (clic para saber más)», js/fuentes.js). Cada enlace se pone sobre un fragmento literal («texto») del texto de su fuente, que sale de datos/manifiesto.json, de datos/unidades.json o, si ninguno de los dos la describe, del campo «pie» de este fichero. «dice» es lo que tiene que decir la página de destino: lo comprueba herramientas/comprueba_enlaces.py. Un enlace que no se ha podido abrir no se incluye.",
- "comprobado": "2026-12-23",
+ "comprobado": "2026-12-26",
  "tablas_ine": {
   "url": "https://www.ine.es/jaxiT3/Tabla.htm?t={tabla}",
   "titulos": {

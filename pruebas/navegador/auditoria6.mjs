@@ -1,5 +1,5 @@
 // Pruebas de los arreglos de la Auditoría 6 (25-12-2026). Cada una lleva el identificador del hallazgo que vigila, falla con la
-// versión anterior al arreglo (1.5.1; para H01, H28, H29 y H31 a H35, la b863) y pasa con él. H11-DIR pasa también con la 1.5.1:
+// versión anterior al arreglo (1.5.1; para H01, H12-SEN, H28, H29 y H31 a H35, la b863) y pasa con él. H11-DIR pasa también con la 1.5.1:
 // vigila que un arreglo no estropee lo que ya iba bien.
 // Uso: node auditoria6.mjs --dir ../.. [--solo H02,H03] [--out auditoria6.json]
 import fs from 'fs';
