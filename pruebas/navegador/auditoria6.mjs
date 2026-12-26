@@ -574,6 +574,32 @@ PRUEBAS.H32 = { t: 'La evolución anota los saltos de renta de un año y los ERT
   debe(!(await nota('#renta-fpen-provincia-04-2020')).erte, 'la nota de los ERTE sale en las pensiones'); return r;
 } };
 
+// ---------- H34: plegada, la tabla de fuentes de Método (tres de cada cuatro páginas) no se imprime; y al imprimir desde el menú del
+// navegador con tema oscuro, el mapa y su leyenda conservan el orden de los tonos: la clase más alta, la más oscura
+PRUEBAS.H34 = { t: 'Método se imprime sin la tabla de fuentes si está plegada, y el mapa, con el orden de tonos del tema claro', f: async () => {
+  const hojas = async p => (await p.pdf({ format: 'A4' })).toString('latin1').split(/\/Type\s*\/Page\b(?!s)/).length - 1;
+  const m = await con('#metodo-rnp-municipio-04013-2024', async p => {
+    const plegada = await hojas(p); await p.evaluate(() => abrirM(document.querySelector('#m-tabla'), true)); return { plegada, desplegada: await hojas(p) };
+  });
+  debe(m.plegada < 100, `con la tabla plegada, Método ocupa ${m.plegada} páginas`);
+  debe(m.desplegada > m.plegada + 100, `con la tabla desplegada, Método ocupa ${m.desplegada} páginas: la tabla no se ha impreso`);
+  const t = await con('#renta-rnp-seccion-0401301001-2024', async p => {
+    await p.evaluate(() => dispatchEvent(new Event('beforeprint'))); await p.emulateMedia({ media: 'print' });
+    const luz = [];
+    for (const x of (await p.$$('#leg > li:not(.sub) .sw')).slice(0, 5)) {
+      const png = (await x.screenshot()).toString('base64');
+      luz.push(await p.evaluate(async b => { // luminosidad del píxel central de la muestra
+        const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(i.width, i.height).getContext('2d');
+        c.drawImage(i, 0, 0); const [r, g, a] = c.getImageData(i.width >> 1, i.height >> 1, 1, 1).data; return Math.round(.2126 * r + .7152 * g + .0722 * a);
+      }, png));
+    }
+    return { luz, filtros: await p.evaluate(() => ['#leg .sw', '#map .leaflet-overlay-pane'].map(s => getComputedStyle(document.querySelector(s)).filter)) };
+  }, { colorScheme: 'dark' });
+  debe(t.luz.length === 5 && t.luz.every((x, i) => !i || x < t.luz[i - 1]), `en el papel, la luminosidad de las cinco clases, de la más baja a la más alta, es ${t.luz.join(', ')}`);
+  debe(t.filtros[0] === t.filtros[1], `el mapa y su leyenda no llevan el mismo ajuste: ${t.filtros.join(' y ')}`);
+  return { ...m, ...t };
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

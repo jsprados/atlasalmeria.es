@@ -260,7 +260,9 @@ button.mpl[aria-expanded="true"]::before{transform:rotate(90deg)}
 button.mpl:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .mcuerpo{padding:0 0 12px 15px}
 @media (prefers-reduced-motion:reduce){button.mpl::before{transition:none}}
-@media print{.mcuerpo[hidden]{display:block!important}.mtool,button.mpl::before{display:none}}
+@media print{.mcuerpo[hidden]{display:block!important}.mtool,button.mpl::before{display:none}
+/* H34 (auditoría 6): la tabla de fuentes son tres de cada cuatro páginas de Método; plegada, en su lugar sale esta línea */
+#m-tabla-c[hidden]>*{display:none}#m-tabla-c[hidden]::before{content:"Esta tabla, con todos los indicadores, ocupa unas 180 páginas: solo se imprime si está desplegada."}}
 .mlist{margin:4px 0 12px;padding-left:1.2em}.mlist li{margin:2px 0}
 .cmpv{margin:6px 0 10px}.cmpf{display:flex;gap:6px;flex-wrap:wrap}.cmpf input{font:inherit;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--pan);color:var(--ink);flex:1 1 16em;max-width:28em}
 
