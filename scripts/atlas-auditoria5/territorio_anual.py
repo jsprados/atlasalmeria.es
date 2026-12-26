@@ -248,6 +248,8 @@ def series(G, poblacion, ins, cartografias):
     corregida = lambda clave: si.corregida(cartografias[clave], G)
     con = {letra: {int(k[:-1]) for k in cartografias if k.endswith(letra)} for letra in 'cf'}
     padron = [y for y in G if y not in contorno]
+    if not {*padron} <= {*codigo}:
+        raise SystemExit(f'sin población por secciones de {sorted({*padron} - {*codigo})}: carga antes el Censo Anual de ese año')
     # el Censo de 2022 va por contorno: en las secciones corregidas de ese año, el Padrón
     c22 = {y: {c: codigo[y][c] for c in cartografias[f'{y}c']['cambia']} for y in con['c'] if y in contorno}
     primero = min(con['f'])

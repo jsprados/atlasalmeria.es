@@ -1,5 +1,6 @@
 // Pruebas de los arreglos de la Auditoría 6 (25-12-2026). Cada una lleva el identificador del hallazgo que vigila, falla con la
-// versión 1.5.1 y pasa con el arreglo. H11-DIR pasa también con la 1.5.1: vigila que un arreglo no estropee lo que ya iba bien.
+// versión anterior al arreglo (1.5.1; para H01, H28, H29 y H31 a H35, la b863) y pasa con él. H11-DIR pasa también con la 1.5.1:
+// vigila que un arreglo no estropee lo que ya iba bien.
 // Uso: node auditoria6.mjs --dir ../.. [--solo H02,H03] [--out auditoria6.json]
 import fs from 'fs';
 import path from 'path';
@@ -17,6 +18,31 @@ async function con(vista, f, { ancho = 1280, alto = 900, antes, sin, ...o } = {}
   try { await p.goto(RAIZ + vista); if (!sin) await estable(p); const r = await f(p); if (errores.length || log.length) throw new Error([...errores, ...log].join('; ')); return r; } finally { await ctx.close(); }
 }
 const debe = (c, t) => { if (!c) throw new Error(t); };
+
+// ---------- H01: cada fuente se dibuja con el contorno al que se refieren sus cifras, y la ficha lo dice si no es el del INE
+PRUEBAS.H01 = { t: 'Atlas, Padrón y elecciones dibujan el contorno corregido; las demás fuentes, el del INE, y la ficha lo avisa', f: async () => {
+  const SIGUE = /El contorno que da a este código el seccionado del INE de \d{4} deja fuera .*sus portales\. El mapa y la densidad usan el de \d{4}/;
+  const OTRO = /Valor de otro territorio: esta fuente sitúa sus datos con los contornos del INE, y el que da a este código el seccionado de \d{4} deja fuera/;
+  const r = {};
+  for (const [v, km2, dice, valor] of [['#renta-rnp-seccion-0410201011-2018', 5.931, SIGUE], ['#poblacion-den-seccion-0404701001-2013', 87.391, SIGUE, '15,9'], ['#elec-epar-seccion-0490201028-g20160626', .119, SIGUE],
+    ['#empleo-iact-seccion-0410201011-2020', .153, OTRO], ['#alquiler-alqc_m2-seccion-0410201001-2020', 6.83, OTRO], ['#renta-rnp-seccion-0410201011-2023', 5.931, null]]) {
+    const x = await con(v, p => p.evaluate(() => {
+      let g = null; lay.eachLayer(l => { if (l.feature.properties.c === S.c) g = l.feature.geometry; });
+      const k = Math.cos(36.8 * Math.PI / 180) * 111.32 * 110.96, A = r => { let s = 0; for (let i = 0; i < r.length - 1; i++) s += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return Math.abs(s / 2) * k; };
+      return { km2: (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).reduce((t, q) => t + A(q[0]) - q.slice(1).reduce((s, h) => s + A(h), 0), 0), ficha: document.querySelector('#view').innerText, leyenda: document.querySelector('#leg').parentElement.innerText };
+    }));
+    debe(Math.abs(x.km2 / km2 - 1) < .02, `${v}: el polígono mide ${x.km2.toFixed(3)} km² y tendría que medir ${km2}`);
+    for (const t of [SIGUE, OTRO]) debe(t.test(x.ficha) === (t === dice), `${v}: la ficha ${t === dice ? 'no avisa' : 'avisa sin motivo'} («${t.source.slice(0, 40)}…»)`);
+    debe(/con contornos corregidos/.test(x.leyenda) === (dice === SIGUE), `${v}: la leyenda ${dice === SIGUE ? 'no dice' : 'dice'} «con contornos corregidos»`);
+    if (valor) debe(x.ficha.includes(valor), `${v}: la densidad no es ${valor}`);
+    r[v] = +x.km2.toFixed(3);
+  }
+  r.metodo = await con('#metodo-rnp-provincia-04-2024', p => p.evaluate(() => { const s = document.querySelector('#m-contornos'); return s && { tablas: s.querySelectorAll('table').length, filas: s.querySelectorAll('tbody tr').length }; }));
+  debe(r.metodo?.tablas === 3 && r.metodo.filas > 50, `Método no lleva el apartado «Contornos corregidos» con sus tres tablas: ${JSON.stringify(r.metodo)}`);
+  const en = await con('#metodo-rnp-provincia-04-2024~lang=en', p => p.evaluate(() => document.querySelector('#m-en').textContent));
+  debe(/In 14 groups of tracts, the INE map of some year between 2011 and 2022 gives a code the outline of the neighbouring tract/.test(en), 'el resumen en inglés no habla de los contornos corregidos');
+  return r;
+} };
 
 // ---------- H02: la imagen del mapa lleva las tramas (categorías, cotas y ocultos) y su leyenda, los mismos colores
 PRUEBAS.H02 = { t: 'La imagen del mapa pinta los polígonos y las muestras con trama', f: async () => {

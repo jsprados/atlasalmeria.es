@@ -61,7 +61,7 @@ def main():
     nombres = {x['properties']['m']: x['properties']['n'] for x in alm['seccion']['features']}
     nuevos = False
     for y in anios:
-        hay = sorted(alm['seccion']['anios'])
+        hay = sorted(filter(str.isdigit, alm['seccion']['anios']))  # sin las cartografías corregidas («2016c»)
         vecinos = [] if y in hay else [v for v in (max((h for h in hay if h < y), default=None), min((h for h in hay if h > y), default=None)) if v]
         por_nivel, municipios = capas(carpeta, y, vecinos)
         for nivel, G in por_nivel.items():
@@ -92,7 +92,7 @@ def main():
         return
     # la página cita aparte los seccionados que salen de la API Features y los que salen del fichero nacional
     colecciones = man['geometria']['colecciones']
-    colecciones['fichero_nacional'] = sorted({int(y) for y in alm['seccion']['anios']} - set(colecciones['anuales']))
+    colecciones['fichero_nacional'] = sorted({int(y) for y in alm['seccion']['anios'] if y.isdigit()} - set(colecciones['anuales']))
     for nivel, A in alm.items():
         A['anios'] = dict(sorted(A['anios'].items()))
         man['geometria'][nivel] = dict(sorted(man['geometria'][nivel].items()))

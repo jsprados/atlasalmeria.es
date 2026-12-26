@@ -593,7 +593,7 @@
   },
   {
    "ruta": "scripts/atlas-auditoria5/geometria_anual.py",
-   "sha256": "53f3323bb3a6c69463369ee060b6ee11d2fda18bfeef5b95e330e31990006964",
+   "sha256": "e5188a6bc23d04191dc7d689b84f39d7a68b876654b94da7748e29f47a69229c",
    "lineas": 109,
    "descripcion": "Añade el seccionado de un año a los almacenes de geometría de la página (geo/seccion_anual.json y geo/distrito_anual.json),",
    "nombra_datos": [
@@ -649,8 +649,8 @@
   },
   {
    "ruta": "scripts/atlas-auditoria5/territorio_anual.py",
-   "sha256": "5afc070fb243c9d04fb0da03c78fde4817aa6660f54a4295860678be8cff3576",
-   "lineas": 336,
+   "sha256": "bec4f67a1b6c8fbefd890cb8c4382e80f3e3fa5e513b575949e669d343f5282d",
+   "lineas": 338,
    "descripcion": "Secciones de cada seccionado anual con las que se calculan los ámbitos propios que parten un municipio: barrio, zona de la",
    "nombra_datos": [
     "cpob",
