@@ -185,7 +185,7 @@ Los scripts con los que se construyó cada fichero la primera vez están archiva
 
 ## Colaborar
 
-Para avisar de un error en un dato, proponer una fuente o contar dónde usas el atlas, abre una [incidencia](https://github.com/jsprados/almeria-por-secciones/issues/new/choose) con su plantilla. [`CONTRIBUTING.md`](CONTRIBUTING.md) explica qué datos hacen falta para comprobar un aviso y qué reglas cumple un dato para entrar en el atlas. La participación se rige por el [código de conducta](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1).
+Para avisar de un error en un dato, proponer una fuente o contar dónde usas el atlas, abre una [incidencia](https://github.com/jsprados/atlasalmeria.es/issues/new/choose) con su plantilla. [`CONTRIBUTING.md`](CONTRIBUTING.md) explica qué datos hacen falta para comprobar un aviso y qué reglas cumple un dato para entrar en el atlas. La participación se rige por el [código de conducta](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1).
 
 ## Autoría
 
