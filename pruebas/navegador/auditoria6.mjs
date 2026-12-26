@@ -489,6 +489,31 @@ PRUEBAS.H28 = { t: 'Cambiar de unidad muy deprisa no provoca errores', f: async 
   return r;
 } };
 
+// ---------- H29: «Atrás» vuelve a la vista anterior
+PRUEBAS.H29 = { t: '«Atrás» y «Adelante» recorren las vistas, y los tramos, los mínimos y las direcciones que se ajustan no añaden entradas', f: async () => {
+  const lee = p => p.evaluate(() => ({ h: location.hash, estado: typeof H === 'function' ? '#' + H() : '', n: history.length, titulo: document.title, portada: enPortada(), u: enPortada() ? '' : document.querySelector('#view').innerText.length }));
+  const va = async (p, que) => { await p[que](); await p.waitForTimeout(100); await estable(p); return lee(p); };
+  const r = {};
+  r.recorrido = await con('', async p => {
+    const V = [await lee(p)]; debe(V[0].portada, 'sin vista no sale la portada');
+    for (const s of ['#entrar', '#grp-renta', '#lv button[data-k=municipio]', '#ysel', '#grp-viv']) { if (s === '#ysel') await p.selectOption(s, '2020'); else await p.click(s); await estable(p); V.push(await lee(p)); }
+    debe(new Set(V.map(x => x.h)).size === V.length, `hay vistas repetidas: ${V.map(x => x.h)}`);
+    for (let i = V.length - 2; i >= 0; i--) { const y = await va(p, 'goBack'); debe(y.h === V[i].h && y.portada === V[i].portada, `«Atrás» lleva a «${y.h || 'la portada'}» y la vista anterior era «${V[i].h || 'la portada'}»`); debe(y.titulo === V[i].titulo, `el título es «${y.titulo}» y era «${V[i].titulo}»`); debe(i === 0 || y.h === y.estado && y.u > 200, `la página no pinta ${y.h}`); }
+    for (let i = 1; i < V.length; i++) { const y = await va(p, 'goForward'); debe(y.h === V[i].h, `«Adelante» lleva a ${y.h} y tocaba ${V[i].h}`); }
+    return V.length;
+  }, { sin: true });
+  r.minimo = await con('#renta-rnp-municipio-04013-2024', async p => {
+    await p.click('#lv button[data-k=provincia]'); await estable(p); const a = await lee(p);
+    await p.selectOption('#rkf', { index: 2 }); await estable(p); const b = await lee(p); debe(b.n === a.n && b.h !== a.h && b.h.startsWith(a.h), `el mínimo del ranking añade ${b.n - a.n} entradas o no va en la dirección (${b.h})`);
+    const c = await va(p, 'goBack'); debe(c.h === '#renta-rnp-municipio-04013-2024', `«Atrás» lleva a ${c.h}`); const d = await va(p, 'goForward'); debe(d.h === b.h && await p.evaluate(() => PMIN) > 0, `«Adelante» pierde el mínimo: ${d.h}`); return b.h;
+  });
+  r.ajustada = await con('#renta-rnp-municipio-04013-2024', async p => {
+    await p.evaluate(() => { location.hash = 'renta-rnp-municipio-04902-1999'; }); await estable(p); const a = await lee(p); debe(a.h === '#renta-rnp-municipio-04902-2024', `el año que no existe queda en ${a.h}`);
+    const b = await va(p, 'goBack'); debe(b.h === '#renta-rnp-municipio-04013-2024', `desde una dirección ajustada, «Atrás» lleva a ${b.h}`); return a.n;
+  });
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

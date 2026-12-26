@@ -15,7 +15,11 @@ const H=()=>[S.b,S.i,S.l,S.c,S.y].join('-')+tmSuf()+rkSuf()+cvSuf()+langSuf();
 // HV: la última dirección que la página ha leído o escrito. Si la del navegador es otra, hay un cambio por atender y lo pinta hashchange:
 // mientras tanto no se sobrescribe. Con la portada a la vista (js/portada.js) la dirección se queda sin vista
 let HV=location.hash;
-const marcaH=()=>{try{if(enPortada()||location.hash!==HV)return;if(HV.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}HV=location.hash};
+// H29 (Auditoría 6): otra unidad, otro indicador, otro nivel, otro periodo u otra pestaña son una entrada nueva del historial, y «Atrás» vuelve a
+// la vista anterior. Los tramos, el ámbito y el mínimo del ranking, la comparación y el idioma corrigen la dirección de la entrada en la que
+// están, y también lo que se ajusta al leer una dirección (leida): si no, «Atrás» volvería siempre al mismo sitio
+const vistaDe=h=>h.slice(1).split('~')[0];
+const marcaH=leida=>{try{if(enPortada()||location.hash!==HV)return;const h='#'+H();if(HV!==h)history[leida||!HV||vistaDe(HV)===vistaDe(h)?'replaceState':'pushState'](null,'',h)}catch(e){}HV=location.hash};
 function rkLee(sufs){S.a=RAIZ;PMIN=0;const r=sufs.find(x=>x.startsWith('r='));if(!r)return;const m=/^r=([a-z]+)\.(\d+)$/.exec(r);if(!m)return;if(LV[m[1]])S.a=m[1];if([0,BASE,2*BASE,10*BASE,25,50,250].includes(+m[2]))PMIN=+m[2]}
 // H08 (Auditoría 6): título de la vista, de lo particular a lo general: indicador y periodo (o pestaña), unidad y nombre del atlas
 const tituloVista=()=>{const B=BLK.find(b=>b.k===S.b),u=['inicio','buscar','zona','metodo'].includes(S.b)?'':nm(S.c)+' · ';return `${B.ind?`${ind().t}, ${perC(S.y)}`:tB(B)} · ${u}ATLAS ALMERÍA`};
@@ -38,11 +42,11 @@ function fromHash(){const h=location.hash.slice(1);if(!h)return '';const [h0,...
  const no=[!BLK.some(x=>x.k===b)&&`el bloque «${p[0]}»`,!IND[p[1]]&&`el indicador «${p[1]}»`,!U[p[3]]&&`la unidad «${p[3]}»`].filter(Boolean);
  if(no.length)return `El enlace pide ${no.join(' y ')}, que no ${no.length>1?'existen':'existe'} en esta versión del atlas${!U[p[3]]&&/^\d{10}$/.test(p[3])?' (los códigos de las secciones cambian con el seccionado de cada año)':''}.`;
  S.b=b;S.i=p[1];S.l=U[p[3]].l;S.c=p[3];const n=+p[4];S.y=n?String(n):PER[p[4]]?p[4]:UA;return ''}
-async function go(aviso){
+async function go(aviso,leida){
  if(GEN&&enPortada())return; // detrás de la portada se pinta una sola vez, al cargar; al entrar se repinta, ya con medidas
  const f=foco(),g=++GEN,av=norm();if(aviso)av.unshift(aviso);
  const B=BLK.find(b=>b.k===S.b);tabs();head();bar();$('wl').textContent=av.join(' ');$('status').textContent='';
- marcaH();if(!enPortada())titula(tituloVista());
+ marcaH(leida);if(!enPortada())titula(tituloVista());
  document.documentElement.classList.remove('cargando'); // H07: la cabecera ya tiene su alto
  reFoco(f);
  $('view').classList.remove('espera'); // la pone bloque() mientras espera los datos; si se cambia de vista entre medias, no se queda puesta
@@ -50,7 +54,7 @@ async function go(aviso){
  catch(e){if(g===GEN)$('status').textContent='No se pudo cargar ('+e.message+').'}
  if(g===GEN)reFoco(f);
 }
-window.addEventListener('hashchange',()=>{if(enPortada()){HV='';return}if(!Object.keys(U).length||location.hash===HV)return;HV=location.hash;const av=HV.slice(1)!==H()?fromHash():'';go(av&&`${av} Se muestra la última vista.`)});
+window.addEventListener('hashchange',()=>{if(enPortada()){HV='';return}if(!Object.keys(U).length||location.hash===HV)return;HV=location.hash;const av=HV.slice(1)!==H()?fromHash():'';go(av&&`${av} Se muestra la última vista.`,true)});
 // los colores que se calculan al pintar (mapa, tramas, gráficos) se vuelven a calcular si cambia el tema
 const reTema=()=>{if(Object.keys(U).length)go()};
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',reTema)}catch(e){}
@@ -58,4 +62,4 @@ new MutationObserver(reTema).observe(document.documentElement,{attributes:true,a
 // P12: sin dirección se ve la portada (js/portada.js), que lleva a «Empieza aquí» con la provincia y el último año; con una dirección que no se puede leer (unidad que ya no existe), la Ficha
 // T01: unidades.json ya lo leyó carga.js (UJ); comprobaciones.json solo lo usa Método y se pide al abrirlo
 Promise.all([loadF('pob'),loadF('den'),loadF('cpob')]).then(()=>{U=UJ.unidades;UP=UJ.procedencia||{};
- indexar();indexQ();PORTADA.vista([S.b,S.i,S.l,S.c,S.y].join('-'));HV=location.hash;if(HV.length>1)S.b='ficha';const av=fromHash();go(av&&`${av} Se muestra la Ficha de ${art(RAIZ)} ${cto(RAIZ)}.`)}).catch(e=>{$(`status`).textContent=`No se pudo cargar (`+e.message+').'});
+ indexar();indexQ();PORTADA.vista([S.b,S.i,S.l,S.c,S.y].join('-'));HV=location.hash;if(HV.length>1)S.b='ficha';const av=fromHash();go(av&&`${av} Se muestra la Ficha de ${art(RAIZ)} ${cto(RAIZ)}.`,true)}).catch(e=>{$(`status`).textContent=`No se pudo cargar (`+e.message+').'});

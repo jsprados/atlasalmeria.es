@@ -13,6 +13,7 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 - Regla E18 del comprobador, siete pruebas de la cadena, una de navegador y `scripts/atlas-auditoria6/`.
 
 ### Segunda entrega: lo demás
+- **«Atrás» vuelve a la vista anterior (H29).** Hasta ahora llevaba a la portada desde cualquier sitio. Cada cambio de unidad, indicador, nivel, periodo o pestaña es una entrada del historial. Los tramos, los mínimos, la comparación y el idioma solo cambian la dirección, para no tener que pulsar muchas veces.
 - **Cambiar de unidad muy deprisa (H28).** Con un cambio cada 120 ms, la Ficha daba en 5 de 52 un error de Leaflet, sin efecto en lo que se ve: quedaba pedido el redibujado de un mapa ya retirado. Ahora, 0 de 312.
 
 ### Primera entrega: en la página
