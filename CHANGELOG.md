@@ -52,6 +52,10 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 - El README explica por qué hay 461 indicadores y el comprobador cuenta 482 series (H13).
 - La prueba de la portada no sirve los datos hasta que se ha pulsado «Entrar en el atlas». Antes esperaba dos segundos y, con la máquina cargada, el resultado dependía de lo que tardara el clic (H24).
 
+### Direcciones por unidad (después de la auditoría)
+- **Una dirección por unidad.** `https://atlasalmeria.es/?u=<código>` abre la Ficha de esa unidad, con su título, su descripción y su dirección canónica, en español y con `&lang=en` en inglés. Es la dirección que puede guardar un buscador, que no distingue lo que va detrás de `#`. `sitemap.xml` pasa de 2 a 1.546 direcciones: la portada y las 772 unidades de provincia, comarcas, municipios, distritos, secciones, barrios y zonas ERACIS, en los dos idiomas. Las demás agrupaciones tienen Ficha pero no entran en el mapa del sitio. Al pasar a otra unidad, `?u=` desaparece de la dirección. Las direcciones con `#` siguen valiendo igual.
+- `herramientas/sitemap/genera_sitemap.py` escribe `sitemap.xml` desde `datos/unidades.json`; Comprobaciones falla si no coinciden. `pruebas/navegador/unidades_u.mjs`, nueva, con su paso en Navegador.
+
 ## 1.5.1, 23 de diciembre de 2026
 
 Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge lo publicado después de la etiqueta v1.5.0 (commit 087d630), en las PR 45 a 48. Entre todos los niveles hay 1.532.426 valores publicados donde había 1.417.373, sin contar elecciones. No se pierde ninguno, y de los que había cambian 49: 28 recuentos de viviendas alquiladas, que pasan a enteros, y 21 cotas que se redondeaban hacia el lado contrario.
