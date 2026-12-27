@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Después de la 1.6.0
+
+### Direcciones por unidad
+- **Una dirección por unidad.** `https://atlasalmeria.es/?u=<código>` abre la Ficha de esa unidad, con su título, su descripción y su dirección canónica, en español y con `&lang=en` en inglés. Es la dirección que puede guardar un buscador, que no distingue lo que va detrás de `#`. `sitemap.xml` pasa de 2 a 1.546 direcciones: la portada y las 772 unidades de provincia, comarcas, municipios, distritos, secciones, barrios y zonas ERACIS, en los dos idiomas. Las demás agrupaciones tienen Ficha pero no entran en el mapa del sitio. Al pasar a otra unidad, `?u=` desaparece de la dirección. Las direcciones con `#` siguen valiendo igual.
+- `herramientas/sitemap/genera_sitemap.py` escribe `sitemap.xml` desde `datos/unidades.json`; Comprobaciones falla si no coinciden. `pruebas/navegador/unidades_u.mjs`, nueva, con su paso en Navegador.
+
 ## 1.6.0, 27 de diciembre de 2026
 
 Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge lo publicado después de la etiqueta v1.5.1 (commit 24ab9ef), en las PR 15, 50, 51, 53 y 54. Entre todos los niveles hay 1.532.427 valores publicados donde había 1.532.426, sin contar elecciones. No se pierde ninguno, y de los que había cambian 1.695, todos calculados por el atlas. Ninguna cifra de las que dan las fuentes cambia.
