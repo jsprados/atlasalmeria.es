@@ -1,8 +1,18 @@
 # Registro de cambios
 
-## Después de la 1.5.1
+## Después de la 1.6.0
 
-Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su commit y con una prueba que falla con la versión anterior. Salieron en tres entregas. La primera (v 1798285315-b863, PR 50) no cambia ningún valor de los datos: solo la diferencia entre dos brechas, que se escribía mal (H27), y la diferencia entre dos porcentajes de nacionalidad, que pasa a puntos (H39). La segunda cambia 188 densidades de sección y 1.521 valores de zonas y barrios, al poner cada sección en su sitio (H01). La tercera no cambia ningún dato.
+### Direcciones por unidad
+- **Una dirección por unidad.** `https://atlasalmeria.es/?u=<código>` abre la Ficha de esa unidad, con su título, su descripción y su dirección canónica, en español y con `&lang=en` en inglés. Es la dirección que puede guardar un buscador, que no distingue lo que va detrás de `#`. `sitemap.xml` pasa de 2 a 1.546 direcciones: la portada y las 772 unidades de provincia, comarcas, municipios, distritos, secciones, barrios y zonas ERACIS, en los dos idiomas. Las demás agrupaciones tienen Ficha pero no entran en el mapa del sitio. Al pasar a otra unidad, `?u=` desaparece de la dirección. Las direcciones con `#` siguen valiendo igual.
+- `herramientas/sitemap/genera_sitemap.py` escribe `sitemap.xml` desde `datos/unidades.json`; Comprobaciones falla si no coinciden. `pruebas/navegador/unidades_u.mjs`, nueva, con su paso en Navegador.
+
+## 1.6.0, 27 de diciembre de 2026
+
+Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge lo publicado después de la etiqueta v1.5.1 (commit 24ab9ef), en las PR 15, 50, 51, 53 y 54. Entre todos los niveles hay 1.532.427 valores publicados donde había 1.532.426, sin contar elecciones. No se pierde ninguno, y de los que había cambian 1.695, todos calculados por el atlas. Ninguna cifra de las que dan las fuentes cambia.
+
+**Si usas o citas una versión anterior:** todas las que tienen etiqueta, de la 1.0.0 a la 1.5.1, dibujan algunas cifras anteriores a 2023 en el sitio de otra sección (H01). La lista de secciones y años está en la página, en Método, «Contornos corregidos».
+
+Son las correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una con una prueba que falla con la versión anterior. Salieron en tres entregas. La primera (v 1798285315-b863, PR 50) no cambia ningún valor de los datos: solo la diferencia entre dos brechas, que se escribía mal (H27), y la diferencia entre dos porcentajes de nacionalidad, que pasa a puntos (H39). La segunda cambia 188 densidades de sección, 1.530 agregados propios y los resultados de una zona en nueve elecciones, al poner cada sección en su sitio (H01). La tercera no cambia ningún dato.
 
 ### Tercera entrega: licencias y enlaces
 - **Una licencia para los datos y otra para el código (H33).** `construir/` y `pruebas/` no declaraban ninguna: llevan MIT, como el resto del código, por decisión del autor. `CITATION.cff` y la ficha para buscadores (JSON-LD) listaban CC BY-SA 4.0 y MIT, y el formato de la cita entiende una lista como «una u otra» para todo el atlas: dicen solo CC BY-SA 4.0, como Zenodo. Los datos no cambian de licencia. La regla E19 del comprobador falla si esos ficheros y el README dejan de decir lo mismo, o si una carpeta con código se queda sin licencia.
@@ -12,7 +22,7 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 ### Cada sección, en su sitio (H01)
 - **Qué pasaba.** En catorce grupos de secciones de nueve municipios (Adra, Almería, Chirivel, Dalías, El Ejido, Gádor, Huércal de Almería, Vélez-Blanco y Vícar), el seccionado del INE de algunos años de 2011 a 2022 da a un código el contorno de la sección vecina o pone la linde en otro sitio, y uno posterior lo arregla. El Atlas, el Padrón y las elecciones cuentan por código, así que 3.516 cifras y 27 resultados electorales de 15 secciones se dibujaban en el sitio de otra. En EPABRA de 2022, 45 más: el IECA la calcula con el seccionado de 2022 y las altas y bajas del de 2023, y se dibujaba con el de 2023.
 - **Qué hace ahora la página.** Esas tres fuentes se dibujan, y se agregan a barrios y zonas, con el contorno que el INE publicó después. El Censo, el alquiler, las viviendas turísticas y los indicadores del IECA cuentan por contorno y siguen con el de su año: en esas secciones la ficha avisa de que el valor es de otro territorio.
-- **Qué cifras cambian.** Ninguna de las que dan las fuentes. Cambian 188 densidades de 37 secciones (Vícar 01-011 en 2020, de 10.287,1 a 263,6 habitantes por km²) y 1.521 valores de ámbitos propios (La Gangosa-Vistasol en 2020, renta por persona de 8.169 a 7.546 €).
+- **Qué cifras cambian.** Ninguna de las que dan las fuentes. Cambian 188 densidades de 37 secciones (Vícar 01-011 en 2020, de 10.287,1 a 263,6 habitantes por km²) y 1.530 valores de ámbitos propios (La Gangosa-Vistasol en 2020, renta por persona de 8.169 a 7.546 €): 1.718 celdas de 1.840.477. Nueve son porcentajes de viviendas turísticas de agosto de 2023, que reparten las viviendas del Censo de 2021 según quién vive en cada contorno, y en ocho solo cambia el número de personas que hay detrás. Las elecciones se cuentan aparte: cambian los resultados de La Gangosa-Vistasol en las nueve de 2016 a 2019.
 - **Cómo se decide.** Se sitúan en el mapa los portales que el callejero del INE da a cada sección, con 281.775 direcciones del Sistema Cartográfico Nacional. Un contorno se corrige si deja fuera más de la mitad de los portales de la sección, o al menos la quinta parte y la densidad sale vez y media mayor o menor, y el posterior los devuelve a su sección sin cambiar el suelo del grupo. El guion se para si falta o sobra algún caso, y Método enseña también las catorce filas que no se corrigen y por qué.
 - **Lo que sigue igual.** El índice de nivel y trayectoria no se calcula en nueve de esas secciones: una de sus tres tasas, la del IECA, va por contorno.
 - Regla E18 del comprobador, siete pruebas de la cadena, una de navegador y `scripts/atlas-auditoria6/`.
@@ -57,9 +67,8 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 - El README explica por qué hay 461 indicadores y el comprobador cuenta 482 series (H13).
 - La prueba de la portada no sirve los datos hasta que se ha pulsado «Entrar en el atlas». Antes esperaba dos segundos y, con la máquina cargada, el resultado dependía de lo que tardara el clic (H24).
 
-### Direcciones por unidad (después de la auditoría)
-- **Una dirección por unidad.** `https://atlasalmeria.es/?u=<código>` abre la Ficha de esa unidad, con su título, su descripción y su dirección canónica, en español y con `&lang=en` en inglés. Es la dirección que puede guardar un buscador, que no distingue lo que va detrás de `#`. `sitemap.xml` pasa de 2 a 1.546 direcciones: la portada y las 772 unidades de provincia, comarcas, municipios, distritos, secciones, barrios y zonas ERACIS, en los dos idiomas. Las demás agrupaciones tienen Ficha pero no entran en el mapa del sitio. Al pasar a otra unidad, `?u=` desaparece de la dirección. Las direcciones con `#` siguen valiendo igual.
-- `herramientas/sitemap/genera_sitemap.py` escribe `sitemap.xml` desde `datos/unidades.json`; Comprobaciones falla si no coinciden. `pruebas/navegador/unidades_u.mjs`, nueva, con su paso en Navegador.
+### Metadatos
+- Versión 1.6.0 en `CITATION.cff`, `.zenodo.json` y el JSON-LD de `index.html`.
 
 ## 1.5.1, 23 de diciembre de 2026
 
