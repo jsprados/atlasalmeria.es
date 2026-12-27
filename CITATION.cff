@@ -11,8 +11,8 @@ doi: "10.5281/zenodo.25206360"
 repository-code: "https://github.com/jsprados/atlasalmeria.es"
 url: "https://atlasalmeria.es/"
 license: CC-BY-SA-4.0
-version: "1.5.1"
-date-released: "2026-12-23"
+version: "1.6.0"
+date-released: "2026-12-27"
 keywords:
   - Almería
   - secciones censales

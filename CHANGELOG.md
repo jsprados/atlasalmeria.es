@@ -1,8 +1,12 @@
 # Registro de cambios
 
-## Después de la 1.5.1
+## 1.6.0, 27 de diciembre de 2026
 
-Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su commit y con una prueba que falla con la versión anterior. Salieron en tres entregas. La primera (v 1798285315-b863, PR 50) no cambia ningún valor de los datos: solo la diferencia entre dos brechas, que se escribía mal (H27), y la diferencia entre dos porcentajes de nacionalidad, que pasa a puntos (H39). La segunda cambia 188 densidades de sección, 1.530 agregados propios y los resultados de una zona en nueve elecciones, al poner cada sección en su sitio (H01). La tercera no cambia ningún dato.
+Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge lo publicado después de la etiqueta v1.5.1 (commit 24ab9ef), en las PR 15, 50, 51, 53 y 54. Entre todos los niveles hay 1.532.427 valores publicados donde había 1.532.426, sin contar elecciones. No se pierde ninguno, y de los que había cambian 1.695, todos calculados por el atlas. Ninguna cifra de las que dan las fuentes cambia.
+
+**Si usas o citas una versión anterior:** todas las que tienen etiqueta, de la 1.0.0 a la 1.5.1, dibujan algunas cifras anteriores a 2023 en el sitio de otra sección (H01). La lista de secciones y años está en la página, en Método, «Contornos corregidos».
+
+Son las correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una con una prueba que falla con la versión anterior. Salieron en tres entregas. La primera (v 1798285315-b863, PR 50) no cambia ningún valor de los datos: solo la diferencia entre dos brechas, que se escribía mal (H27), y la diferencia entre dos porcentajes de nacionalidad, que pasa a puntos (H39). La segunda cambia 188 densidades de sección, 1.530 agregados propios y los resultados de una zona en nueve elecciones, al poner cada sección en su sitio (H01). La tercera no cambia ningún dato.
 
 ### Tercera entrega: licencias y enlaces
 - **Una licencia para los datos y otra para el código (H33).** `construir/` y `pruebas/` no declaraban ninguna: llevan MIT, como el resto del código, por decisión del autor. `CITATION.cff` y la ficha para buscadores (JSON-LD) listaban CC BY-SA 4.0 y MIT, y el formato de la cita entiende una lista como «una u otra» para todo el atlas: dicen solo CC BY-SA 4.0, como Zenodo. Los datos no cambian de licencia. La regla E19 del comprobador falla si esos ficheros y el README dejan de decir lo mismo, o si una carpeta con código se queda sin licencia.
@@ -56,6 +60,9 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 - Archivadas la prueba del cliente del IECA y su configuración, que `datos/comprobaciones.json` nombraba y no estaban (H14).
 - El README explica por qué hay 461 indicadores y el comprobador cuenta 482 series (H13).
 - La prueba de la portada no sirve los datos hasta que se ha pulsado «Entrar en el atlas». Antes esperaba dos segundos y, con la máquina cargada, el resultado dependía de lo que tardara el clic (H24).
+
+### Metadatos
+- Versión 1.6.0 en `CITATION.cff`, `.zenodo.json` y el JSON-LD de `index.html`.
 
 ## 1.5.1, 23 de diciembre de 2026
 
