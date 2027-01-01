@@ -4,7 +4,8 @@
 //    lectura («En 2024, la renta neta…»), con las cifras en el mismo orden que en español («menores de 18 años», «bajo el 60 %»).
 // 3. En una muestra de vistas, el 99 % o más de las palabras de la interfaz están en inglés y dentro de un elemento con lang="en"
 //    (queda fuera lo que se deja en español a propósito: las notas de cálculo, los apartados de Método y la lista de fuentes).
-// 4. Esas vistas dan las mismas cifras en los dos idiomas, cada una con su formato («1.234,5» y «1,234.5»), texto a texto y en el mismo orden.
+// 4. Esas vistas dan las mismas cifras en los dos idiomas, cada una con su formato («1.234,5», «12 €» y «5 %»; «1,234.5», «€12» y
+//    «5%»), texto a texto y en el mismo orden.
 // 5. Al volver a ES, la vista queda como estaba antes de pasar por el inglés.
 // 6. La tabla del mapa, las copias y los cortes manuales leen y escriben las cifras a la inglesa.
 // 7. axe-core (WCAG 2.2 AA) en tres vistas; sin errores de consola ni peticiones fuera del sitio, y en español no se pide js/ingles.js.
@@ -69,6 +70,7 @@ for (const v of muestra) {
   if (A.length !== B.length) fallos.push(`${v}: ${A.length} textos en español y ${B.length} en inglés`);
   else { const mal = A.map(([s], i) => [s, B[i][0]]).filter(([x, y]) => serie(x, false).join() !== serie(y, true).join()); r.pares += A.length;
     if (mal.length) fallos.push(`${v}: ${mal.length} textos con las cifras cambiadas; por ejemplo: «${mal[0][0].slice(0, 160)}» y «${mal[0][1].slice(0, 160)}»`) }
+  const signo = B.filter(([s]) => /\d[\s\u00a0][€%]/.test(s)); if (signo.length) fallos.push(`${v}: ${signo.length} textos ingleses con el euro o el porcentaje a la española; por ejemplo: «${signo[0][0].slice(0, 120)}»`);
   if (CONAXE.has(v)) await axe(v);
   await p.click('#idio button[data-lang=es]'); await estable(p); await despliega(); const vu = await quieta(), t = L => L.map(y => y[0]), dv = resta(t(es2), t(vu));
   if (dv.length) fallos.push(`${v}: al volver a ES no queda como estaba (${dv.slice(0, 4).join(' / ')})`);

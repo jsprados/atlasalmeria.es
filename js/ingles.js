@@ -1849,29 +1849,29 @@ function T(q){if(memo.has(q))return memo.get(q);memo.set(q,null);let r=D.get(q)?
  if(r===null&&/^En (?:(?:MES )?#|las elecciones [^,]*), /.test(q))r=frase(q);
  if(r===null){const p=parte(q);if(p.length>1){const t=p.map(T);if(t.every(x=>x!==null))r=t.join(' ')}}
  memo.set(q,r);return r}
-// el euro va delante de la cifra, como en los textos ingleses de la página
-const euro=s=>s.replace(/(\d[\d,.]*)[ \u00a0]€/g,'€$1');
+// en inglés el euro va delante de la cifra, y el porcentaje, pegado a ella
+const signo=s=>s.replace(/(\d[\d,.]*)[ \u00a0]€/g,'€$1').replace(/(\d)[ \u00a0]%/g,'$1%');
 const hecho=new Map(),falta=new Map(),dado=new Set();
 // un texto en inglés, o null si no tiene traducción
 function texto(s){if(hecho.has(s))return hecho.get(s);const t=norma(s);let r,g=true;
  if(/^En (?:(?:MES )?#|las elecciones [^,]*), /.test(t.q)){r=frase(t.q);g=r!==null}else r=T(t.q);if(r===null&&/^En /.test(t.q))r=T(t.q);
  if(r!==null&&cuenta(r)!==cuenta(t.q))r=null; // una frase que pierde o añade una cifra se queda en español: nunca una cifra por otra
- if(r!==null)r=euro(s.match(/^\s*/)[0]+llena(r,t)+s.match(/\s*$/)[0]),dado.add(r.trim());else falta.set(t.q,(falta.get(t.q)||0)+1);if(g)hecho.set(s,r);return r}
+ if(r!==null)r=signo(s.match(/^\s*/)[0]+llena(r,t)+s.match(/\s*$/)[0]),dado.add(r.trim());else falta.set(t.q,(falta.get(t.q)||0)+1);if(g)hecho.set(s,r);return r}
 // ---------- la página
-const AT=['aria-label','title','placeholder','alt','data-l'],LET=/\p{Ll}/u,EUR=/\d[ \u00a0]€/,FUERA='script,style,noscript,.tes,#portada,#idio,#pie,#fuentes,#calc>div,#view section[id^=m-],[lang=en]:not([data-ing]),[translate=no]';
+const AT=['aria-label','title','placeholder','alt','data-l'],LET=/\p{Ll}/u,SIG=/\d[ \u00a0][€%]/,FUERA='script,style,noscript,.tes,#portada,#idio,#pie,#fuentes,#calc>div,#view section[id^=m-],[lang=en]:not([data-ing]),[translate=no]';
 const antes=new WeakMap(),antesA=new WeakMap(),ESP=new Set(D.keys());let ojo=null;
 // los textos sueltos de un elemento se traducen todos o ninguno, para que no quede a medias; «lang» dice en qué idioma ha quedado
 function elem(e){if(e.nodeType!==1||e.closest(FUERA))return;const N=[];let pend=false,hay=false;
- for(const n of e.childNodes)if(n.nodeType===3&&(LET.test(n.data)||EUR.test(n.data))){const a=antes.get(n);if(a&&a.en===n.data||dado.has(n.data.trim())&&!ESP.has(n.data.trim())){hay=true;continue}const t=texto(n.data);if(t===null)pend=true;else{hay=true;if(t!==n.data)N.push([n,t])}}
+ for(const n of e.childNodes)if(n.nodeType===3&&(LET.test(n.data)||SIG.test(n.data))){const a=antes.get(n);if(a&&a.en===n.data||dado.has(n.data.trim())&&!ESP.has(n.data.trim())){hay=true;continue}const t=texto(n.data);if(t===null)pend=true;else{hay=true;if(t!==n.data)N.push([n,t])}}
  if(!pend)for(const [n,t] of N){antes.set(n,{es:n.data,en:t});n.data=t}
- for(const k of AT){const v=e.getAttribute(k);if(!v||!LET.test(v)&&!EUR.test(v))continue;const m=antesA.get(e)||{};if(m[k]?.en===v||dado.has(v.trim())&&!ESP.has(v.trim())){if(!pend)hay=true;continue}const t=texto(v);if(t!==null&&t!==v){m[k]={es:v,en:t};antesA.set(e,m);e.setAttribute(k,t)}if(t!==null&&!pend)hay=true}
+ for(const k of AT){const v=e.getAttribute(k);if(!v||!LET.test(v)&&!SIG.test(v))continue;const m=antesA.get(e)||{};if(m[k]?.en===v||dado.has(v.trim())&&!ESP.has(v.trim())){if(!pend)hay=true;continue}const t=texto(v);if(t!==null&&t!==v){m[k]={es:v,en:t};antesA.set(e,m);e.setAttribute(k,t)}if(t!==null&&!pend)hay=true}
  const l=pend?'es':hay?'en':'';if(l&&(e.closest('[lang]')?.getAttribute('lang')||'es')!==l&&(!e.hasAttribute('lang')||e.dataset.ing)){e.setAttribute('lang',l);e.dataset.ing='1'}}
 const todo=r=>{if(r.nodeType!==1)return;elem(r);for(const e of r.querySelectorAll('*'))elem(e)};
 function mira(L){const E=new Set();for(const m of L){if(m.type==='childList'){if(m.addedNodes.length)E.add(m.target);for(const n of m.addedNodes)if(n.nodeType===1&&n.isConnected)todo(n)}else E.add(m.type==='attributes'?m.target:m.target.parentElement)}
  ojo?.takeRecords();for(const e of E)if(e?.isConnected)elem(e);ojo?.takeRecords()}
-const glosario=Object.fromEntries(GLOE.trim().split('\n').map(l=>{const [k,t,c]=l.split('=>');return [k,{t,c}]}));
+const glosario=Object.fromEntries(GLOE.trim().split('\n').map(l=>{const [k,t,c]=signo(l).split('=>');return [k,{t,c}]}));
 // una copia, una descarga o el pie de una imagen: cada celda y cada frase que tiene traducción; la mención del INE se deja como él la pide
-const copia=t=>t.split('\n').map(l=>l.split('\t').map(x=>{if(/^https?:/.test(x))return x;if(!LET.test(x))return euro(x);const r=dado.has(x.trim())?x:texto(x);if(r!==null&&!/Seccionado cedido/.test(x))return r;
+const copia=t=>t.split('\n').map(l=>l.split('\t').map(x=>{if(/^https?:/.test(x))return x;if(!LET.test(x))return signo(x);const r=dado.has(x.trim())?x:texto(x);if(r!==null&&!/Seccionado cedido/.test(x))return r;
  return x.split(/(?<=\.) (?=\p{Lu})/u).map(y=>/^Seccionado cedido/.test(y)?y:texto(y)??y).join(' ')}).join('\t')).join('\n');
 return {texto,norma,glosario,copia,
  on(){if(ojo)return;ojo=new MutationObserver(mira);todo(document.body);ojo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT})},
