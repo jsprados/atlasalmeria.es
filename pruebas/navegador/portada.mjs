@@ -3,7 +3,8 @@
 //    leyenda y fuente) es zona de clic del mismo enlace, salvo el selector de idioma.
 // 2. Un clic en el mapa lleva a «Empieza aquí» con la provincia y el último año; Atrás devuelve la portada y Adelante, la vista.
 // 3. Una dirección con vista, con o sin idioma, abre sin portada y sin pedir su imagen.
-// 4. Inglés: ?lang=en, el selector ES/EN y el cambio de idioma dentro del atlas llegan a la portada, y el enlace lo conserva.
+// 4. Inglés: ?lang=en, el selector ES/EN y el cambio de idioma dentro del atlas llegan a la portada, y el enlace lo conserva. La descripción
+//    que leen los buscadores cambia con ellos.
 // 5. El año, el número de secciones, los cortes y las secciones con valor oculto que dice la portada, en los dos idiomas, son los
 //    de la leyenda del atlas, y el mapa se hizo con los valores que hay en datos/. Si falla, los datos han cambiado y hay que
 //    ejecutar node herramientas/compartir/genera_imagen.mjs
@@ -38,8 +39,9 @@ const lee = p => p.evaluate(() => { const v = e => !!e && getComputedStyle(e).di
   return { url: location.pathname + location.search + location.hash, portada: v(q('#portada')), atlas: ['header.top', '#barra', '#head', '#main', '#foot'].filter(s => v(q(s))),
     unidad: q('#head .big')?.textContent, pestana: q('#tabs [aria-selected=true]')?.dataset.k, foco: document.activeElement?.id || document.activeElement?.localName,
     boton: q('#entrar').innerText.trim(), enlace: q('#entrar').getAttribute('href'), texto: q('#portada').innerText, alt: q('#portada-mapa').alt, imagen: q('#portada-mapa').currentSrc.split('/').pop(),
-    pulsado: q('#portada-idio [aria-pressed=true]').dataset.lang, h1: q('header.top h1').innerText }; });
-const DESTINO = /^#inicio-rnp-provincia-04-(\d{4})$/, PORTADA = /^portada.*\.webp$/;
+    pulsado: q('#portada-idio [aria-pressed=true]').dataset.lang, h1: q('header.top h1').innerText,
+    desc: q('meta[name=description]').content, og: q('meta[property="og:description"]').content }; });
+const DESTINO = /^#inicio-rnp-provincia-04-(\d{4})$/, PORTADA = /^portada.*\.webp$/, INGLESA = /^Statistical atlas of the province of Almería by census tract: /;
 let sirveDatos; const pulsado = new Promise(ok => { sirveDatos = ok; });
 
 await Promise.all([
@@ -99,11 +101,14 @@ await Promise.all([
     await p.goto(RAIZ + '?lang=en'); await estable(p); const a = r.en = await lee(p);
     mal(a.portada && a.boton === 'Enter the atlas' && a.pulsado === 'en' && /~lang=en$/.test(a.enlace) && /^Map of/.test(a.alt), `?lang=en no abre la portada en inglés: ${JSON.stringify([a.boton, a.pulsado, a.enlace, a.alt])}`);
     mal(!/Estadísticas|Entrar/.test(a.texto) && /Seccionado cedido por el Instituto Nacional de Estadística/.test(a.texto), 'la portada inglesa mezcla idiomas o pierde la mención del INE');
+    mal(INGLESA.test(a.desc) && a.og === a.desc, `la descripción de ?lang=en no está en inglés: ${JSON.stringify([a.desc, a.og])}`);
     await p.click('#entrar'); await estable(p); const e = await lee(p);
     mal(/#inicio-rnp-provincia-04-\d{4}~lang=en$/.test(e.url) && /Interactive statistics/.test(e.h1), `desde la portada inglesa no se entra en inglés: ${e.url}`);
     await p.click('#idio [data-lang=es]'); await estable(p); await p.goBack(); await p.waitForFunction(() => enPortada()); const v = await lee(p);
     mal(v.boton === 'Entrar en el atlas' && v.pulsado === 'es' && DESTINO.test(v.enlace) && !/lang/.test(v.url), `el español elegido dentro no llega a la portada: ${JSON.stringify([v.boton, v.pulsado, v.enlace, v.url])}`);
+    const html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8'); mal(html.includes(`<meta name="description" content="${v.desc}">`) && html.includes(`<meta property="og:description" content="${v.og}">`), `al volver al español, la descripción no es la de index.html: ${JSON.stringify([v.desc, v.og])}`);
     await p.click('#portada-idio [data-lang=en]'); const s = await lee(p);
+    mal(INGLESA.test(s.desc) && s.og === s.desc, 'el selector de la portada no cambia la descripción');
     mal(s.portada && s.boton === 'Enter the atlas' && /\?lang=en$/.test(s.url), `el selector de la portada no cambia el idioma: ${JSON.stringify([s.boton, s.url])}`);
     await p.reload(); await estable(p); mal((await lee(p)).boton === 'Enter the atlas', 'al recargar se pierde el idioma elegido en la portada');
   }),

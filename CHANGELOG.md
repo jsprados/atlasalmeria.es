@@ -2,6 +2,9 @@
 
 ## Después de la 1.6.0
 
+### Dos detalles de la auditoría del 1 de enero de 2027
+- **La portada inglesa, también para los buscadores.** En `?lang=en` cambiaban el título y la dirección canónica, pero la descripción seguía en español. Ahora cambia con ellos, y al volver al español vuelve la de siempre.
+
 ### Direcciones por unidad
 - **Una dirección por unidad.** `https://atlasalmeria.es/?u=<código>` abre la Ficha de esa unidad, con su título, su descripción y su dirección canónica, en español y con `&lang=en` en inglés. Es la dirección que puede guardar un buscador, que no distingue lo que va detrás de `#`. `sitemap.xml` pasa de 2 a 1.546 direcciones: la portada y las 772 unidades de provincia, comarcas, municipios, distritos, secciones, barrios y zonas ERACIS, en los dos idiomas. Las demás agrupaciones tienen Ficha pero no entran en el mapa del sitio. Al pasar a otra unidad, `?u=` desaparece de la dirección. Las direcciones con `#` siguen valiendo igual.
 - `herramientas/sitemap/genera_sitemap.py` escribe `sitemap.xml` desde `datos/unidades.json`; Comprobaciones falla si no coinciden. `pruebas/navegador/unidades_u.mjs`, nueva, con su paso en Navegador.
