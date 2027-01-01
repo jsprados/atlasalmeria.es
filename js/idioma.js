@@ -33,16 +33,16 @@ function idiomaFijo(){
  let a=$('enav');if(EN()){if(!a){a=document.createElement('p');a.id='enav';a.className='enav';a.lang='en';$('subd')?.append(a)}a.textContent=ENAVISO}else a?.remove();
  let f=$('pie-en');if(EN()){if(!f){f=document.createElement('p');f.id='pie-en';f.lang='en';$('pie')?.after(f)}f.textContent='Census tract boundaries provided by the Spanish National Statistics Institute (Seccionado cedido por el Instituto Nacional de Estadística). Tables, years, access dates and links of every source are listed under Sources, in Spanish.'}else f?.remove();
  const u=$('fuentes')?.querySelector('summary');if(u){ES0.fue??=u.textContent;u.textContent=EN()?'Sources (click to learn more)':ES0.fue;EN()?u.setAttribute('lang','en'):u.removeAttribute('lang')}
- for(const b of document.querySelectorAll('#idio button'))b.setAttribute('aria-pressed',String(b.dataset.lang===LANG));
+ for(const b of document.querySelectorAll('#idio [data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===LANG));
  PORTADA.idioma(LANG);
 }
 // la dirección: ?lang lo lleva urlLang (js/portada.js); el sufijo lo pone go()
 function ponLang(l){if(l===LANG)return;LANG=l;urlLang(l);
  idiomaFijo();if(typeof go==='function'&&Object.keys(U).length)go()}
-{const g=document.createElement('div');g.id='idio';g.className='idio';g.setAttribute('role','group');g.setAttribute('aria-label','Idioma · Language');
- g.innerHTML='<button type="button" class="ch" data-lang="es" lang="es" aria-label="ES, español">ES</button><button type="button" class="ch" data-lang="en" lang="en" aria-label="EN, English">EN</button>';
+{const g=document.createElement('div');g.id='idio';g.className='idio';g.setAttribute('role','group');g.setAttribute('aria-label','Fondo e idioma · Background and language');
+ g.innerHTML=document.querySelector('#portada .tema').outerHTML+'<button type="button" class="ch" data-lang="es" lang="es" aria-label="ES, español">ES</button><button type="button" class="ch" data-lang="en" lang="en" aria-label="EN, English">EN</button>';
  g.onclick=e=>{const b=e.target.closest('button[data-lang]');if(b)ponLang(b.dataset.lang)};
- document.querySelector('header.top')?.append(g);idiomaFijo()}
+ document.querySelector('header.top')?.append(g);temaRotula();idiomaFijo()}
 // ---------- cita en inglés (APA 7: título original con su traducción entre corchetes), de los mismos metadatos JSON-LD
 function citaEN(){let d={};try{d=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)}catch(e){}
  const nmA=(d.creator?.name||'').trim().split(/\s+/),a=nmA.length>1?`${nmA[nmA.length-1]}, ${nmA.slice(0,-1).map(x=>x[0]+'.').join(' ')}`:nmA.join(''),v=d.version?` (Version ${d.version})`:'',y=(d.dateModified||'').slice(0,4),doi=d.identifier||'';

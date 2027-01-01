@@ -13,6 +13,9 @@
 //    un zoom del 400 %, solo lo primero); el mapa es el del tema.
 // 8. Impresa con el tema oscuro, la escala de colores sigue siendo la del mapa que se ve.
 // 9. axe-core (WCAG 2.2 AA) en los dos idiomas, los dos temas, escritorio y móvil.
+// 10. El botón de fondo (js/portada.js) cambia el mapa de la portada y los colores del atlas, dice lo que hace en el idioma activo, se recuerda
+//     y no guarda nada si coincide con el dispositivo; en el visor de Claude no sale. El contador (js/contador.js) solo avisa en
+//     atlasalmeria.es, una vez por dirección, y escribe el total en la portada y en el pie.
 // Uso: node portada.mjs --dir ../.. [--out portada.json]
 import fs from 'fs';
 import path from 'path';
@@ -134,6 +137,31 @@ await Promise.all([
       mal(m.letra >= 14, `${n}: hay letra de ${m.letra} px`); mal(!m.corta.length, `${n}: texto cortado en ${m.corta.join(', ')}`);
     }
   }, { viewport: { width, height }, colorScheme: k % 2 ? 'dark' : 'light' })),
+  // 10
+  con('botón de fondo', async p => {
+    const ve = () => p.evaluate(() => { const b = [...document.querySelectorAll('.tema')].filter(x => x.getClientRects().length && !x.hidden); return { n: b.length, dice: b[0]?.getAttribute('aria-label'), lang: b[0]?.lang, fondo: getComputedStyle(document.body).backgroundColor, guarda: localStorage.getItem('ap-tema') }; });
+    await p.goto(RAIZ); await estable(p); const a = await ve();
+    mal(a.n === 1 && a.dice === 'Cambiar a fondo oscuro' && a.lang === 'es' && a.guarda === null, `la portada no enseña el botón de fondo: ${JSON.stringify(a)}`);
+    await p.click('#portada-idio .tema'); await p.waitForFunction(() => document.getElementById('portada-mapa').currentSrc.includes('oscura')); const o = await ve();
+    mal(o.fondo !== a.fondo && o.dice === 'Cambiar a fondo claro' && o.guarda === 'dark' && await p.evaluate(() => enPortada()), `el botón no cambia el fondo de la portada: ${JSON.stringify(o)}`);
+    await p.goto(`${RAIZ}?lang=en#renta-rnp-municipio-04013-2024~lang=en`); const noche = (await estable(p)).foto, e = await ve();
+    mal(e.n === 1 && e.dice === 'Switch to light background' && e.lang === 'en' && e.guarda === 'dark', `el fondo elegido no llega al atlas, o su botón no está en inglés: ${JSON.stringify(e)}`);
+    await p.click('#idio .tema'); await estable(p); const dia = (await estable(p)).foto, f = await ve(); r.fondo = [a, o, e, f];
+    mal(f.fondo !== e.fondo && f.guarda === null && dia.leyenda.html !== noche.leyenda.html && dia.leyenda.suma === noche.leyenda.suma, `en el atlas, el botón no repinta la leyenda o guarda lo que ya dice el dispositivo: ${JSON.stringify(f)}`);
+    await p.click('#idio [data-lang=es]'); await estable(p); mal((await ve()).dice === 'Cambiar a fondo oscuro', 'al cambiar de idioma, el botón de fondo no cambia de nombre');
+  }, { colorScheme: 'light' }),
+  ...[['atlasalmeria.es', false, 2, '1.234'], ['atlasalmeria.es', true, 0, ''], ['x.claudeusercontent.com', false, 0, '']].map(([dominio, programa, avisos, total]) => con(`contador en ${dominio}${programa ? ', con un navegador automático' : ''}`, async p => {
+    const q = []; await p.route('**/*', async t => { const u = new URL(t.request().url());
+      if (u.hostname === 'atlasalmeria.goatcounter.com') { if (u.pathname === '/count') q.push(u.searchParams.get('p')); return t.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"count":"1 234"}' }); }
+      if (u.hostname !== dominio) return t.fallback(); const f = path.join(DIR, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname)); return t.fulfill({ status: fs.existsSync(f) ? 200 : 404, path: fs.existsSync(f) ? f : undefined, body: fs.existsSync(f) ? undefined : '' }); });
+    await p.addInitScript(v => Object.defineProperty(navigator, 'webdriver', { get: () => v }), programa);
+    await p.goto(`https://${dominio}/`); await estable(p); await p.waitForTimeout(700); const portada = await p.evaluate(() => { const e = document.querySelector('#portada .visitas'); return e.hidden ? '' : e.innerText.trim(); });
+    await p.goto(`https://${dominio}/?u=04013`); await estable(p); await p.waitForTimeout(700);
+    const pie = await p.evaluate(() => [document.getElementById('visitas').hidden ? '' : document.getElementById('visitas').innerText.trim(), document.getElementById('privacidad').innerText, document.cookie, [...document.querySelectorAll('.tema')].filter(x => !x.hidden).length]); (r.contador ||= {})[`${dominio} ${programa}`] = [q, portada, pie];
+    mal(q.length === avisos && (!avisos || q.join(' ') === '/ /?u=04013'), `${dominio}: avisos de visita ${JSON.stringify(q)}`);
+    mal(portada === (total && `Visitas: ${total}`) && pie[0] === portada, `${dominio}: total de visitas «${portada}» y «${pie[0]}»`);
+    mal(/GoatCounter/.test(pie[1]) && pie[2] === '', `${dominio}: falta la nota de privacidad o hay cookies`); mal(pie[3] === (/claude/.test(dominio) ? 0 : 2), `${dominio}: ${pie[3]} botones de fondo`);
+  })),
   // 7: el tema que fija el visor de Claude (data-theme) manda sobre el del sistema
   con('data-theme', async p => {
     await p.goto(RAIZ); const cargado = () => { const i = document.getElementById('portada-mapa'); return i.complete && i.currentSrc; };

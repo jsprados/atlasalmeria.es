@@ -2,6 +2,11 @@
 
 ## Después de la 1.6.0
 
+### Fondo a elegir, iconos y visitas
+- **Un botón para el fondo claro u oscuro**, en la portada y en la cabecera (`js/portada.js`). Mientras nadie lo pulsa, manda el dispositivo, como hasta ahora. La elección solo se guarda en el navegador de quien lee. En el visor de Claude no sale: allí el fondo lo pone el visor.
+- **Iconos para todos los navegadores.** A `icono.svg` se suman `favicon.ico` (16, 32 y 48 px) y `apple-touch-icon.png` (180 px), con el mismo dibujo.
+- **Visitas, sin cookies** (`js/contador.js`). atlasalmeria.es avisa a GoatCounter de cada dirección que se abre y enseña el total en la portada y en el pie, donde se explica qué se guarda. Es lo único que la página pide fuera de su sitio, y no lo hace en las copias ni en las pruebas.
+
 ### Dos detalles de la auditoría del 1 de enero de 2027
 - **La portada inglesa, también para los buscadores.** En `?lang=en` cambiaban el título y la dirección canónica, pero la descripción seguía en español. Ahora cambia con ellos, y al volver al español vuelve la de siempre.
 - **«Salario», por su nombre.** El botón «Salario» de Renta se llamaba, para un lector de pantalla o un mando de voz, «Peso de los salarios en la renta», sin la palabra que se lee en él (WCAG 2.5.3). Ahora es «Salario: Peso de los salarios en la renta». Entre los 461 indicadores no cambia ningún otro. `accesibilidad.mjs` lo comprueba en cada pestaña.
