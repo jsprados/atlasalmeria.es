@@ -40,7 +40,7 @@ function idiomaFijo(){
 function ponLang(l){if(l===LANG)return;LANG=l;urlLang(l);
  idiomaFijo();if(typeof go==='function'&&Object.keys(U).length)go()}
 {const g=document.createElement('div');g.id='idio';g.className='idio';g.setAttribute('role','group');g.setAttribute('aria-label','Fondo e idioma · Background and language');
- g.innerHTML=TEMA_BOTON+'<button type="button" class="ch" data-lang="es" lang="es" aria-label="ES, español">ES</button><button type="button" class="ch" data-lang="en" lang="en" aria-label="EN, English">EN</button>';
+ g.innerHTML=document.querySelector('#portada .tema').outerHTML+'<button type="button" class="ch" data-lang="es" lang="es" aria-label="ES, español">ES</button><button type="button" class="ch" data-lang="en" lang="en" aria-label="EN, English">EN</button>';
  g.onclick=e=>{const b=e.target.closest('button[data-lang]');if(b)ponLang(b.dataset.lang)};
  document.querySelector('header.top')?.append(g);temaRotula();idiomaFijo()}
 // ---------- cita en inglés (APA 7: título original con su traducción entre corchetes), de los mismos metadatos JSON-LD

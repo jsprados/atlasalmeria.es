@@ -13,7 +13,7 @@
 //    un zoom del 400 %, solo lo primero); el mapa es el del tema.
 // 8. Impresa con el tema oscuro, la escala de colores sigue siendo la del mapa que se ve.
 // 9. axe-core (WCAG 2.2 AA) en los dos idiomas, los dos temas, escritorio y móvil.
-// 10. El botón de fondo (js/tema.js) cambia el mapa de la portada y los colores del atlas, dice lo que hace en el idioma activo, se recuerda
+// 10. El botón de fondo (js/portada.js) cambia el mapa de la portada y los colores del atlas, dice lo que hace en el idioma activo, se recuerda
 //     y no guarda nada si coincide con el dispositivo; en el visor de Claude no sale. El contador (js/contador.js) solo avisa en
 //     atlasalmeria.es, una vez por dirección, y escribe el total en la portada y en el pie.
 // Uso: node portada.mjs --dir ../.. [--out portada.json]

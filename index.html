@@ -46,12 +46,13 @@ if(!location.hash.slice(1)&&!uQ())document.documentElement.classList.add('en-por
 // H07 (Auditoría 6): mientras llegan los datos, la cabecera reserva el alto que va a ocupar (estilos.css, «.cargando»); go() quita la clase al llenarla
 document.documentElement.classList.add('cargando');document.documentElement.dataset.n=location.hash.split('-')[2]||(/^\d+$/.test(uQ())&&{10:'seccion',7:'distrito',5:'municipio'}[uQ().length])||'provincia';
 if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.classList.add('ingles');
+// Fondo claro u oscuro elegido con el botón (js/portada.js): se pone aquí para que no se vea primero el otro
+try{const t=localStorage.getItem('ap-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
 // H09 (Auditoría 6): es un solo fichero en dos idiomas y cada uno es su propia dirección canónica (con una sola, un buscador descarta la otra
 // y su hreflang). Va aquí y no escrita en el HTML porque depende de ?lang, y Google pide no cambiar con un guion la que ya venga escrita
 // Con ?u= la canónica, og:url y las alternativas de idioma son las de la unidad
 uCanon();
 </script>
-<script src="js/tema.js"></script>
 <link rel="stylesheet" href="estilos.css">
 <!-- H35 (Auditoría 6): sin JavaScript no hay nada que cargar ni controles que respondan; quedan el título, las fuentes, el aviso y la atribución -->
 <noscript><style>#barra,#wl,#head,#main,#fuentes,.saltar{display:none}</style></noscript>
@@ -99,6 +100,10 @@ uCanon();
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="pat"></defs></svg>
 <script src="js/portada.js"></script>
 <script src="js/carga.js"></script>
-<script src="js/contador.js" data-codigo="atlasalmeria" data-web="atlasalmeria.es" async></script>
+<script>
+// Visitas: lo último, cuando ya se ve la imagen de la portada, para no quitarle sitio
+addEventListener('load',()=>{const i=document.getElementById('portada-mapa'),va=()=>{const s=document.createElement('script');s.src='js/contador.js';s.dataset.codigo='atlasalmeria';s.dataset.web='atlasalmeria.es';document.body.append(s)};
+ enPortada()&&!i.complete?i.addEventListener('load',va,{once:true}):va()});
+</script>
 </body>
 </html>

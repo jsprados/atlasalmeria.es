@@ -7,6 +7,24 @@
 // El mapa y las cifras de la portada los escribe herramientas/compartir/genera_imagen.mjs; pruebas/navegador/portada.mjs los
 // compara con la leyenda del atlas.
 const enPortada=()=>document.documentElement.classList.contains('en-portada');
+// Fondo claro u oscuro, con un botón delante del selector de idioma, aquí y en la cabecera (js/idioma.js). Mientras nadie elige, manda el
+// dispositivo; volver al del dispositivo borra lo elegido, que solo se guarda en este navegador y que index.html pone antes del primer
+// pintado. En el visor de Claude el fondo lo pone el visor (data-theme) y el botón no sale. Los mapas, las tramas y los gráficos se
+// repintan solos: js/estado.js y este fichero vigilan data-theme
+const temaRotula=(()=>{
+ const R=document.documentElement,K='ap-tema',disp=matchMedia('(prefers-color-scheme: dark)'),
+  puede=!/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)&&CSS.supports('color','light-dark(#000,#fff)');
+ const oscuro=()=>R.dataset.theme?R.dataset.theme==='dark':disp.matches;
+ const rotula=()=>{if(!puede)return;const en=R.classList.contains('ingles'),t=en?`Switch to ${oscuro()?'light':'dark'} background`:`Cambiar a fondo ${oscuro()?'claro':'oscuro'}`;
+  for(const b of document.querySelectorAll('.tema')){b.hidden=false;b.lang=en?'en':'es';b.title=t;b.setAttribute('aria-label',t)}};
+ const pon=t=>{if(t)R.dataset.theme=t;else delete R.dataset.theme;rotula()};
+ const lee=()=>{let t=null;try{t=localStorage.getItem(K)}catch(e){}pon(t==='dark'||t==='light'?t:'')};
+ if(puede){lee();disp.addEventListener('change',rotula);document.addEventListener('DOMContentLoaded',rotula);
+  new MutationObserver(rotula).observe(R,{attributes:true,attributeFilter:['class']}); // al cambiar de idioma cambia el nombre del botón
+  addEventListener('pageshow',e=>{if(e.persisted)lee()});addEventListener('storage',e=>{if(e.key===K)lee()}); // al volver atrás y en las demás pestañas
+  document.addEventListener('click',e=>{if(!e.target.closest?.('.tema'))return;const o=!oscuro(),t=o===disp.matches?'':o?'dark':'light';
+   pon(t);try{t?localStorage.setItem(K,t):localStorage.removeItem(K)}catch(e){}})}
+ return rotula})();
 // «Saltar al contenido» (H03, Auditoría 6): lleva el foco a <main> sin tocar la dirección, que es la de la vista
 document.querySelector('.saltar').onclick=e=>{e.preventDefault();const m=document.getElementById('main');m.focus({preventScroll:true});m.scrollIntoView()};
 // ?lang en la dirección: en la portada no hay vista que lleve el sufijo ~lang=en y el idioma va aquí; dentro del atlas solo se toca

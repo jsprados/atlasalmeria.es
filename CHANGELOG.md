@@ -3,7 +3,7 @@
 ## Después de la 1.6.0
 
 ### Fondo a elegir, iconos y visitas
-- **Un botón para el fondo claro u oscuro**, en la portada y en la cabecera (`js/tema.js`). Mientras nadie lo pulsa, manda el dispositivo, como hasta ahora. La elección solo se guarda en el navegador de quien lee. En el visor de Claude no sale: allí el fondo lo pone el visor.
+- **Un botón para el fondo claro u oscuro**, en la portada y en la cabecera (`js/portada.js`). Mientras nadie lo pulsa, manda el dispositivo, como hasta ahora. La elección solo se guarda en el navegador de quien lee. En el visor de Claude no sale: allí el fondo lo pone el visor.
 - **Iconos para todos los navegadores.** A `icono.svg` se suman `favicon.ico` (16, 32 y 48 px) y `apple-touch-icon.png` (180 px), con el mismo dibujo.
 - **Visitas, sin cookies** (`js/contador.js`). atlasalmeria.es avisa a GoatCounter de cada dirección que se abre y enseña el total en la portada y en el pie, donde se explica qué se guarda. Es lo único que la página pide fuera de su sitio, y no lo hace en las copias ni en las pruebas.
 
