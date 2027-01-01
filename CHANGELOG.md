@@ -2,6 +2,13 @@
 
 ## Después de la 1.6.0
 
+### La interfaz, en inglés
+- **Todo el atlas se puede usar en inglés** (`js/ingles.js`). Hasta ahora estaban en inglés la portada, «Empieza aquí», los títulos de las pestañas y un resumen del método. Ahora también los nombres de los 461 indicadores, el mapa y su leyenda, los rankings, las series, la ficha, las frases de lectura, el buscador, la zona a medida, los avisos, la ayuda del «?» y lo que se copia, se descarga o se imprime. Las cifras se escriben a la inglesa («1,234.5», «€12,244»), y los cortes manuales se leen igual.
+- **Lo que sigue en español, y se dice en la cabecera:** las notas de «Cómo se calcula», los apartados completos de Método y la lista de fuentes. Los nombres de barrios, zonas y partidos no se traducen. La mención «Seccionado cedido por el Instituto Nacional de Estadística» va en español también en las copias, porque la pide el INE con esas palabras.
+- **Cómo funciona.** La página se escribe en español, como siempre, y `js/ingles.js` cambia cada texto por su traducción. Si una traducción pierde o añade una cifra, un lugar o un mes, ese texto se queda en español. Solo se descarga al elegir EN, así que en español la página pesa lo mismo.
+- **Ningún dato cambia.** `pruebas/navegador/ingles.mjs`, nueva y con su paso en Navegador, compara las cifras de los dos idiomas texto a texto.
+- **Al añadir un indicador o un texto nuevo** hay que escribir su línea en `js/ingles.js`. Si falta, ese texto sale en español y la prueba lo dice.
+
 ### Fondo a elegir, iconos y visitas
 - **Un botón para el fondo claro u oscuro**, en la portada y en la cabecera (`js/portada.js`). Mientras nadie lo pulsa, manda el dispositivo, como hasta ahora. La elección solo se guarda en el navegador de quien lee. En el visor de Claude no sale: allí el fondo lo pone el visor.
 - **Iconos para todos los navegadores.** A `icono.svg` se suman `favicon.ico` (16, 32 y 48 px) y `apple-touch-icon.png` (180 px), con el mismo dibujo.

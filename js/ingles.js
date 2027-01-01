@@ -5,8 +5,8 @@
 // Los demás scripts escriben en español y no saben nada de esto: aquí se traduce lo que ya está en la página, texto a texto, con un vigilante.
 // Un texto sin traducción se queda entero en español; nunca sale a medias.
 // Cómo se busca un texto: los nombres de lugar se cambian por «@» (con su código, su distrito o su entidad), los meses por «MES» y las cifras
-// por «#», y lo que queda se mira en TXT («español=>inglés»; los signos van en el mismo orden o con su número, #2, si en inglés cambia). Si no
-// está, se prueban las reglas (REG) y después, frase a frase. Para ver lo que falta: INGLES.faltan() en la consola, o pruebas/navegador/ingles.mjs.
+// por «#», y lo que queda se mira en TXT («español=>inglés», con los signos en el mismo orden; «#~» gasta una cifra que en inglés no se
+// escribe). Si no está, se prueban las reglas (REG) y después, frase a frase. Si a la traducción le falta o le sobra un signo, no se usa. Para ver lo que falta: INGLES.faltan() en la consola, o pruebas/navegador/ingles.mjs.
 // Las cifras ya llegan con formato inglés: lo pone nf (js/carga.js).
 const INGLES=(()=>{
 const TXT=`
@@ -274,7 +274,7 @@ Diferencia=>Difference
 −# %=>−# %
 # % de la provincia=># % of the province
 # % del municipio=># % of the municipality
-# (# % del municipio)=># (# % of the municipality)
+# (# % del municipio)=># (# % of municipality)
 menos del # % de la provincia=>less than # % of the province
 +# puntos (desde #)=>+# points (since #)
 −# puntos (desde #)=>−# points (since #)
@@ -1224,6 +1224,9 @@ Distrito, municipio, provincia y ámbitos propios: agregado propio y aproximado.
 Padrón continuo hasta # y en #, Censo Anual los demás años, a # MES).=>Padrón up to # and in #, Annual Census in the other years, on # MES).
 Las secciones con tope u oculto no entran; con menos del # % de la población de referencia no se publica, salvo como «≤» o «≥» cuando todas tienen dato o un tope del mismo signo.=>Census tracts with a cap or a hidden value do not enter; with less than # % of the reference population nothing is published, except as “≤” or “≥” when all of them have a value or a cap of the same sign.
 Pertenencia: las secciones de cada año que componen el territorio de la unidad (construir/insumos/territorio_anual.json); la que cruza un límite va a la unidad donde vive la mayoría de su población.=>Membership: the census tracts of each year that make up the territory of the unit; one that crosses a boundary goes to the unit where most of its population lives.
+Pertenencia: las secciones de # que componen el territorio de la unidad (construir/insumos/territorio_anual.json); la que cruza un límite va a la unidad donde vive la mayoría de su población.=>Membership: the census tracts of # that make up the territory of the unit; one that crosses a boundary goes to the unit where most of its population lives.
+Sección, distrito, municipio y provincia con el valor de la consulta del INE para cada nivel.=>Census tract, district, municipality and province with the value of the INE query for each level.
+Ámbitos propios: suma de los recuentos de sus municipios y secciones con dato, y porcentaje después de sumar, si esas unidades reúnen al menos el # % de la población del ámbito (Censo Anual, #).=>Own levels: sum of the counts of their municipalities and census tracts with data, and percentage after adding up, if those units hold at least # % of the population of the level (Annual Census, #).
 Los centros de servicios sociales de la capital reparten las que comparten.=>The social services centres of the city share out the ones they have in common.
 Los centros de servicios sociales de la capital reparten las secciones que comparten.=>The social services centres of the city share out the census tracts they have in common.
 Distrito y ámbitos propios: agregado propio; la población de la malla de sus secciones de #, sumada por tipo de celda (construir/insumos/degurba_#.json), y la misma regla.=>District and own levels: own aggregate; the grid population of their # census tracts, added up by type of cell#~, and the same rule.
@@ -1246,14 +1249,8 @@ La provincia, que el IECA no clasifica, como los demás ámbitos.=>The province,
 Recuentos sumados desde las secciones a todos los niveles; los porcentajes, después de sumar.=>Counts added up from the census tracts to all the levels; percentages, after adding up.
 Recuentos sumados desde las secciones a todos los niveles; porcentajes y tasas, después de sumar.=>Counts added up from the census tracts to all the levels; percentages and rates, after adding up.
 Recuentos sumados por unidad y cociente después de sumar; municipio y provincia con el valor del INE.=>Counts added up by unit and ratio after adding up; municipality and province with the value of the INE.
-Agregado propio (comarca, provincia, arciprestazgo, areass, zonass, zonacap, pjud, dsalud, zbs, barrio), # a #: media de los municipios (o de las secciones, en las unidades que parten un municipio) ponderada por la población del mismo año (tabla #).=>Own aggregate (all levels except municipality, district and census tract), # to #: mean of the municipalities (or of the census tracts, in the units that split a municipality) weighted by the population of the same year (table #).
-Agregado propio (comarca, provincia, arciprestazgo, areass, zonass, zonacap, pjud, dsalud, zbs, barrio), # a #: media de los municipios (o de las secciones, en las unidades que parten un municipio) ponderada por la renta bruta total de cada unidad del mismo año (renta bruta media por persona, tabla #, por población, tabla #).=>Own aggregate (all levels except municipality, district and census tract), # to #: mean of the municipalities (or of the census tracts, in the units that split a municipality) weighted by the total gross income of each unit in the same year (mean gross income per person, table #, times population, table #).
-Agregado propio (comarca, provincia, arciprestazgo, areass, zonass, zonacap, pjud, dsalud, zbs, barrio), #: media de los municipios (o de las secciones, en las unidades que parten un municipio) ponderada por la población española del mismo año (población por el porcentaje del grupo, tabla #).=>Own aggregate (all levels except municipality, district and census tract), #: mean of the municipalities (or of the census tracts, in the units that split a municipality) weighted by the Spanish population of the same year (population times the percentage of the group, table #).
-Agregado propio (comarca, provincia, arciprestazgo, areass, zonass, zonacap, pjud, dsalud, zbs, barrio), #: media de los municipios (o de las secciones, en las unidades que parten un municipio) ponderada por la población extranjera del mismo año (población por el porcentaje del grupo, tabla #).=>Own aggregate (all levels except municipality, district and census tract), #: mean of the municipalities (or of the census tracts, in the units that split a municipality) weighted by the foreign population of the same year (population times the percentage of the group, table #).
 Copiado de xr#Tesp.json, que es el mismo dato.=>Copied from the breakdown by nationality#~, which is the same value.
 Copiado de xr#Text.json, que es el mismo dato.=>Copied from the breakdown by nationality#~, which is the same value.
-Agregado propio: media de los municipios (o de las secciones, en las unidades que parten un municipio) ponderada por la población del mismo año (tabla #); las mujeres de cada unidad según el reparto por sexo de ese grupo a # MES del año siguiente en el Padrón continuo (hasta # y en #) o en el Censo Anual (tablas # y #), porque el Atlas no publica la población por sexo.=>Own aggregate: mean of the municipalities (or of the census tracts, in the units that split a municipality) weighted by the population of the same year (table #); the women of each unit according to the sex split of that group on # MES of the following year in the Padrón (up to # and in #) or in the Annual Census (tables # and #), because the Atlas does not publish population by sex.
-Agregado propio: media de los municipios (o de las secciones, en las unidades que parten un municipio) ponderada por la población del mismo año (tabla #); los hombres de cada unidad según el reparto por sexo de ese grupo a # MES del año siguiente en el Padrón continuo (hasta # y en #) o en el Censo Anual (tablas # y #), porque el Atlas no publica la población por sexo.=>Own aggregate: mean of the municipalities (or of the census tracts, in the units that split a municipality) weighted by the population of the same year (table #); the men of each unit according to the sex split of that group on # MES of the following year in the Padrón (up to # and in #) or in the Annual Census (tables # and #), because the Atlas does not publish population by sex.
 Agregado propio: suma de los inmuebles de los municipios (o de las secciones, en los ámbitos que parten un municipio; los centros de servicios sociales de la capital reparten las que comparten y se redondean).=>Own aggregate: sum of the properties of the municipalities (or of the census tracts, at the levels that split a municipality; the social services centres of the city share out the ones they have in common, and the result is rounded).
 Una celda en blanco cuenta como cero: así, en todos los años, las secciones suman su distrito, los distritos su municipio y los municipios la provincia que publica el Ministerio; se comprueba en cada actualización.=>A blank cell counts as zero: in this way, in every year, the census tracts add up to their district, the districts to their municipality and the municipalities to the province published by the Ministry; this is checked in every update.
 Barrio de @ capital: agregado propio de sus secciones enteras (plano «Zonas @», Wikimedia Commons, georreferenciado sobre el seccionado de #; fuera del plano, unidades periféricas por entidad singular del callejero del INE a # MES #).=>Neighbourhood of the city of @: own aggregate of its whole census tracts (plan “Zonas @”, Wikimedia Commons, georeferenced on the # census tract map; outside the plan, outlying units by population entity of the INE street directory on # MES #).
@@ -1479,6 +1476,7 @@ Elecciones (SIEL, Junta de Andalucía), agregado propio.=>Elections (SIEL, Regio
 Elecciones (SIEL, Junta de Andalucía), seccionado de #.=>Elections (SIEL, Regional Government of Andalusia), # census tract map.
 Sección, distrito y municipio con el valor que da la consulta del INE para cada nivel (una consulta archivada por nivel); provincia, la fila Total de la consulta de secciones.=>Census tract, district and municipality with the value given by the INE query for each level (one query kept on file per level); province, the Total row of the census tract query.
 Ámbitos propios: suma de los recuentos de sus secciones y porcentaje después de sumar.=>Own levels: sum of the counts of their census tracts and percentage after adding up.
+Recuentos sumados por unidad y cociente después de sumar; municipio y provincia con el valor del INE; distrito y ámbitos propios, suma de sus secciones (agregado propio).=>Counts added up by unit and ratio after adding up; municipality and province with the INE value; district and own levels, sum of their census tracts (own aggregate).
 sin valor: el agregado de la renta media por hogar de la unidad cubre menos del # % de su población=>no value: the aggregate of mean income per household of the unit covers less than # % of its population
 Agregado sin valor: el agregado de la renta media por hogar de la unidad cubre menos del # % de su población=>Aggregate with no value: the aggregate of mean income per household of the unit covers less than # % of its population
 no procede: la unidad no es una parte de un municipio=>not applicable: the unit is not part of a municipality
@@ -1496,6 +1494,7 @@ INE, estadística experimental de viviendas turísticas=>INE, experimental stati
 Cs=>Cs
 Cs:=>Cs:
 Más País=>Más País
+puntos=>points
 Ciudad (zona densamente poblada)=>City (densely populated area)
 Localidad (zona de densidad intermedia)=>Town (intermediate density area)
 Zona rural (escasamente poblada)=>Rural area (thinly populated)
@@ -1599,7 +1598,7 @@ const ori=x=>x[0]==='@'?x:T(x); // un nombre de lugar se queda como está
 // una fuente entre paréntesis: «Atlas», «Padrón, suma de secciones», «INE, viviendas turísticas»…
 const fte=x=>{const t=D.get(x);if(t)return t;const p=x.split(', ').map(y=>D.get(y)||(/^[A-Z]+$/.test(y)?y:null));return p.every(Boolean)?p.join(', '):null};
 // los indicadores, en minúscula para ir dentro de una frase; las siglas se respetan
-const min1=t=>/^(P#|[A-Z]{2})/.test(t)?t:t[0].toLowerCase()+t.slice(1);
+const min1=t=>/^(P#|[A-Z]{2}|Spanish|Moroccan|African|European|Social Security|Census (?!tract|district))/.test(t)?t:t[0].toLowerCase()+t.slice(1);
 // lo que va detrás de «En 2024, el indicador de tal sitio…»: piezas separadas por comas y puntos y coma
 const COL=[[/^es (.+)$/,m=>{const v=val(m[1]);return v&&`is ${v}`}],[/^un # % superior (?:al|a la) de la provincia$/,()=>'# % higher than in the province'],[/^un # % inferior (?:al|a la) de la provincia$/,()=>'# % lower than in the province'],
  [/^# puntos por (encima|debajo) (?:del|de la) de la provincia$/,m=>`# points ${m[1]==='encima'?'above':'below'} the province`],[/^(#(?: años)?(?: .+)?) por (encima|debajo) (?:del|de la) de la provincia$/,m=>{const v=val(m[1]);return v&&`${v} ${m[2]==='encima'?'above':'below'} the province`}],
@@ -1612,14 +1611,25 @@ const COL=[[/^es (.+)$/,m=>{const v=val(m[1]);return v&&`is ${v}`}],[/^un # % su
  [/^la provincia no tiene valor comparable porque este indicador no se agrega$/,()=>'the province has no comparable value because this indicator is not aggregated'],[/^la provincia no tiene valor comparable (?:ese año|en ese periodo) \(sin dato\)$/,()=>'the province has no comparable value in that period (no data)'],[/^(?:no tiene valor|no procede): (.+)$/,m=>T((/^no p/.test(m[0])?'no procede: ':'sin valor: ')+m[1])?.replace(/^no value/,'has no value').replace(/^not applicable/,'is not applicable')],
  [/^es (?:el único|la única) (.+) con valor$/,m=>{const s=sing(m[1]);return s&&`it is the only ${s} with a value`}]];
 function val(x){let c='';x=x.replace(/ \(cota (?:del INE|del IECA|del agregado): no se calcula diferencia\)$/,y=>{c=/agregado/.test(y)?' (aggregate bound: no difference is calculated)':` (${/IECA/.test(y)?'IECA':'INE'} bound: no difference is calculated)`;return ''});
- const m=/^([≤≥] )?#(?: (.+))?$/.exec(x);if(!m){const y=x.replace(/^(?:un |la candidatura )/,''),t=D.get(y);return t||/^\p{Lu}/u.test(y)?(t||y)+c:null}
+ const m=/^([≤≥] |[+−])?#(?: (.+))?$/.exec(x);if(!m){const y=x.replace(/^(?:un |la candidatura )/,''),t=D.get(y);return t||/^\p{Lu}/u.test(y)?(t||y)+c:null}
  if(!m[2])return (m[1]||'')+'#'+c;const u=/^[%€]/.test(m[2])&&m[2].length<2?m[2]:D.get(m[2]);return u?`${m[1]||''}# ${u}${c}`:null}
 // un trozo de frase detrás de otro: se corta en cada «, » o «; » que abra una pieza conocida
 function cola(x){const o=[];let r=x;while(r){let ok=false;const c=[...r.matchAll(/([,;]) /g)].map(m=>m.index).concat(r.length).reverse();for(const i of c){const p=r.slice(0,i);for(const [q,f] of COL){const m=q.exec(p),t=m&&f(m);if(t){o.push(t);if(i<r.length)o.push(r[i]+' ');r=r.slice(i+2);ok=true;break}}if(ok)break}if(!ok)return null}return o.join('')}
 // la unidad, con su preposición: «de @», «del barrio @», «de la sección censal @»
 const SITIO=[[/^(?:de|en) @/,()=>'in @'],[/^(?:de|en) la provincia de @/,()=>'in the province of @'],[/^(?:del|en el) distrito censal # de @/,()=>'in census district # of @'],[/^(?:del|en el|de la|en la) (.+?) (?:de )?@/,m=>{const s=sing(m[1]);return s&&`in ${/^(comarca)/.test(s)?'the ':''}${s} @`}]];
 // «la renta neta media por persona», «el porcentaje de…»: cómo nombra js/bloques.js cada indicador en sus frases, con su nombre inglés
-let SUJM=null;const sujs=()=>SUJM??=typeof sujeto!=='function'?[]:Object.keys(IND).map(k=>{const u=norma(sujeto(k)[0]).q,t=T(norma(IND[k].t).q);return t&&(u.match(/#/g)||[]).length===(t.match(/#/g)||[]).length?[u,min1(t)]:null}).filter(Boolean).sort((a,b)=>b[0].length-a[0].length);
+// el nombre de un indicador es un rótulo («Population born in Africa»); dentro de la frase pide artículo o un sustantivo
+const GRAM=[[/^the (.+) as a share of income$/,'the share of $1 in total income'],[/^the (women per man|tourist dwellings per km²)/,'the number of $1'],[/^(the percentage of )under (#) years$/,'$1the population under $2'],[/^(the percentage of )((?:(?:Spanish-born|foreign-born) )?population )/,'$1the $2'],
+ [/^(the percentage of )employed (in|population) /,(m,a,b)=>`${a}employed people ${b==='in'?'in ':''}`],[/^(the percentage of )self-employed$/,'$1self-employed people'],[/^(the percentage of )long-term registered unemployed$/,'$1the registered unemployed who are long-term unemployed']];
+// los umbrales de renta por grupos: el grupo va delante, como en español, porque el porcentaje es sobre ese grupo y no sobre toda la población
+const UMB=/^el porcentaje de (?:la |los |las )?(población|hombres|mujeres)( menor(?:es)? de # años| de # a # años| de # y más años|(?: de nacionalidad)? española|(?: de nacionalidad)? extranjera)?(?: con ingresos por unidad de consumo)? (bajo|sobre) (el # % de la mediana|# €)$/;
+const umbE=u=>{const m=UMB.exec(u);if(!m)return null;const g={'población':'population',hombres:'men',mujeres:'women'}[m[1]],q=m[2]||'',n=/española/.test(q)?'Spanish':/extranjera/.test(q)?'foreign':'',ad=n&&!/nacionalidad/.test(q);
+ return `the percentage of ${m[1]==='población'?'the ':''}${ad?n+' ':''}${g}${n?ad?'':` of ${n} nationality`:/menor/.test(q)?' under #':/ a /.test(q)?' aged # to #':q?' aged # and over':''} with an income per consumption unit ${m[3]==='bajo'?'below':'above'} ${/%/.test(m[4])?'# % of the median':'# €'}`};
+let SUJM=null;const sujs=()=>SUJM??=typeof sujeto!=='function'?[]:Object.keys(IND).map(k=>{const U=norma(sujeto(k)[0]),I=norma(IND[k].t),u=U.q,sin=x=>x.replace(/ \([^()]*#[^()]*\)|[:,][^:,]*#.*$| between [^,]*#.*$/g,'');let t=umbE(u),c=I.c;if(t)return [u,t];t=T(I.q);if(!t)return null;
+ if(c.length!==U.c.length){t=sin(t);if(t.includes('#'))return null;c=[]} // «índice de ancianidad (85 y más…)»: en la frase va sin la aclaración
+ if(c.join()!==U.c.join())return null;t=min1(t); // si el nombre no dice las mismas cifras en el mismo orden, la frase se queda en español
+ t=(/^el porcentaje de/.test(u)&&!/^(?:share|percentage|[^ ]* ?rate)\b/i.test(t)?'the percentage of ':/^el número de/.test(u)&&!/^number/i.test(t)?'the number of ':'the ')+t;
+ for(const [r,x] of GRAM)t=t.replace(r,x);return [u,t]}).filter(Boolean).sort((a,b)=>b[0].length-a[0].length);
 function frase(q){const m=/^En (MES #|#|las elecciones (?:generales|municipales|al Senado|al Parlamento de Andalucía|al Parlamento Europeo) del? (?:# )?(?:MES )?#), (.+)\.$/.exec(q);if(!m)return null;const cu=m[1].replace(/^las elecciones (.+?) del? /,(x,y)=>({generales:'the general election of ',municipales:'the municipal elections of ','al Senado':'the Senate election of ','al Parlamento de Andalucía':'the election to the Parliament of Andalusia of ','al Parlamento Europeo':'the election to the European Parliament of '})[y]);
  for(const [su,en] of sujs()){if(!m[2].startsWith(su))continue;let r=m[2].slice(su.length);if(!/^,? /.test(r))continue;r=r.replace(/^,? /,'');let d=null;const nv=/^no tiene valor para (?:la |el )?(.+)$/.exec(r);if(nv){const c=conten(nv[1]);if(c)return `In ${cu}, ${en} has no value for ${c}.`}
   for(const [x,f] of SITIO){const k=x.exec(r);if(k){d=f(k);if(d){r=r.slice(k[0].length).replace(/^,? /,'');break}}}if(!d)continue;const t=cola(r);if(t)return `In ${cu}, ${en} ${d} ${t}.`}return null}
@@ -1649,6 +1659,9 @@ function clasE(x){const p=/\.$/.test(x)?'.':'';let s=x.replace(/\.$/,''),M0=/^\p
 const suDe=x=>{const q=x.replace(/^del /,'el ').replace(/^de /,''),s=sujs().find(y=>y[0]===q);return s?s[1]:T(may1(x.replace(/^(?:del|de la|de los|de las) /,'')))&&min1(T(may1(x.replace(/^(?:del|de la|de los|de las) /,''))))};
 const REG=[
  [/^Qué significa: (.+)$/,m=>{const t=T(m[1]);return t&&`What it means: ${t}`}],
+ // la nota de los agregados propios de renta: una media ponderada por la población del grupo que mide el indicador
+ [/^Agregado propio( \(comarca, provincia, arciprestazgo, areass, zonass, zonacap, pjud, dsalud, zbs, barrio\), #( a #)?)?: media de los municipios \(o de las secciones, en las unidades que parten un municipio\) ponderada por (la población|la renta bruta total de cada unidad)( española| extranjera| menor de # años| de # a # años| de # y más años)? del mismo año \((tabla #|población por el porcentaje del grupo, tabla #|# menos los dos porcentajes anteriores, tabla #|renta bruta media por persona, tabla #, por población, tabla #)\)(?:; (las mujeres|los hombres) de cada unidad según el reparto por sexo de ese grupo a # MES del año siguiente en el Padrón continuo \(hasta # y en #\) o en el Censo Anual \(tablas # y #\), porque el Atlas no publica la población por sexo)?\.$/,
+  m=>`Own aggregate${m[1]?` (all levels except municipality, district and census tract), #${m[2]?' to #':''}`:''}: mean of the municipalities (or of the census tracts, in the units that split a municipality) weighted by the ${/renta/.test(m[3])?'total gross income of each unit':{' española':'Spanish population',' extranjera':'foreign population',' menor de # años':'population under #',' de # a # años':'population aged # to #',' de # y más años':'population aged # and over'}[m[4]]||'population'} in the same year (${{t:'table #',p:'population times the percentage of the group, table #','#':'# minus the two previous percentages, table #',r:'mean gross income per person, table #, times population, table #'}[m[5][0]]})${m[6]?`; the ${/muj/.test(m[6])?'women':'men'} of each unit according to the sex split of that group on # MES of the following year in the Padrón (up to # and in #) or in the Annual Census (tables # and #), because the Atlas does not publish population by sex`:''}.`],
  // ---------- avisos, tabla y leyenda
  [/^(?:Blocks in .+|Profile|Search|Method|Custom area)$/,m=>m[0]], // ya en inglés: los escribe js/idioma.js
  [/^(Atlas|Censo|Padrón) # · tabla #$/,m=>`${m[1].replace('Censo','Census')} # · table #`],
@@ -1845,20 +1858,20 @@ function texto(s){if(hecho.has(s))return hecho.get(s);const t=norma(s);let r,g=t
  if(r!==null&&cuenta(r)!==cuenta(t.q))r=null; // una frase que pierde o añade una cifra se queda en español: nunca una cifra por otra
  if(r!==null)r=euro(s.match(/^\s*/)[0]+llena(r,t)+s.match(/\s*$/)[0]),dado.add(r.trim());else falta.set(t.q,(falta.get(t.q)||0)+1);if(g)hecho.set(s,r);return r}
 // ---------- la página
-const AT=['aria-label','title','placeholder','alt','data-l'],LET=/\p{Ll}/u,FUERA='script,style,noscript,.tes,#portada,#idio,#pie,#fuentes,#calc>div,#view section[id^=m-],[lang=en]:not([data-ing]),[translate=no]';
+const AT=['aria-label','title','placeholder','alt','data-l'],LET=/\p{Ll}/u,EUR=/\d[ \u00a0]€/,FUERA='script,style,noscript,.tes,#portada,#idio,#pie,#fuentes,#calc>div,#view section[id^=m-],[lang=en]:not([data-ing]),[translate=no]';
 const antes=new WeakMap(),antesA=new WeakMap(),ESP=new Set(D.keys());let ojo=null;
 // los textos sueltos de un elemento se traducen todos o ninguno, para que no quede a medias; «lang» dice en qué idioma ha quedado
 function elem(e){if(e.nodeType!==1||e.closest(FUERA))return;const N=[];let pend=false,hay=false;
- for(const n of e.childNodes)if(n.nodeType===3&&LET.test(n.data)){const a=antes.get(n);if(a&&a.en===n.data||dado.has(n.data.trim())&&!ESP.has(n.data.trim())){hay=true;continue}const t=texto(n.data);if(t===null)pend=true;else{hay=true;if(t!==n.data)N.push([n,t])}}
+ for(const n of e.childNodes)if(n.nodeType===3&&(LET.test(n.data)||EUR.test(n.data))){const a=antes.get(n);if(a&&a.en===n.data||dado.has(n.data.trim())&&!ESP.has(n.data.trim())){hay=true;continue}const t=texto(n.data);if(t===null)pend=true;else{hay=true;if(t!==n.data)N.push([n,t])}}
  if(!pend)for(const [n,t] of N){antes.set(n,{es:n.data,en:t});n.data=t}
- for(const k of AT){const v=e.getAttribute(k);if(!v||!LET.test(v))continue;const m=antesA.get(e)||{};if(m[k]?.en===v||dado.has(v.trim())&&!ESP.has(v.trim())){if(!pend)hay=true;continue}const t=texto(v);if(t!==null&&t!==v){m[k]={es:v,en:t};antesA.set(e,m);e.setAttribute(k,t)}if(t!==null&&!pend)hay=true}
+ for(const k of AT){const v=e.getAttribute(k);if(!v||!LET.test(v)&&!EUR.test(v))continue;const m=antesA.get(e)||{};if(m[k]?.en===v||dado.has(v.trim())&&!ESP.has(v.trim())){if(!pend)hay=true;continue}const t=texto(v);if(t!==null&&t!==v){m[k]={es:v,en:t};antesA.set(e,m);e.setAttribute(k,t)}if(t!==null&&!pend)hay=true}
  const l=pend?'es':hay?'en':'';if(l&&(e.closest('[lang]')?.getAttribute('lang')||'es')!==l&&(!e.hasAttribute('lang')||e.dataset.ing)){e.setAttribute('lang',l);e.dataset.ing='1'}}
 const todo=r=>{if(r.nodeType!==1)return;elem(r);for(const e of r.querySelectorAll('*'))elem(e)};
 function mira(L){const E=new Set();for(const m of L){if(m.type==='childList'){if(m.addedNodes.length)E.add(m.target);for(const n of m.addedNodes)if(n.nodeType===1&&n.isConnected)todo(n)}else E.add(m.type==='attributes'?m.target:m.target.parentElement)}
  ojo?.takeRecords();for(const e of E)if(e?.isConnected)elem(e);ojo?.takeRecords()}
 const glosario=Object.fromEntries(GLOE.trim().split('\n').map(l=>{const [k,t,c]=l.split('=>');return [k,{t,c}]}));
 // una copia, una descarga o el pie de una imagen: cada celda y cada frase que tiene traducción; la mención del INE se deja como él la pide
-const copia=t=>t.split('\n').map(l=>l.split('\t').map(x=>{if(!LET.test(x)||/^https?:/.test(x))return x;const r=dado.has(x.trim())?x:texto(x);if(r!==null&&!/Seccionado cedido/.test(x))return r;
+const copia=t=>t.split('\n').map(l=>l.split('\t').map(x=>{if(/^https?:/.test(x))return x;if(!LET.test(x))return euro(x);const r=dado.has(x.trim())?x:texto(x);if(r!==null&&!/Seccionado cedido/.test(x))return r;
  return x.split(/(?<=\.) (?=\p{Lu})/u).map(y=>/^Seccionado cedido/.test(y)?y:texto(y)??y).join(' ')}).join('\t')).join('\n');
 return {texto,norma,glosario,copia,
  on(){if(ojo)return;ojo=new MutationObserver(mira);todo(document.body);ojo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT})},
