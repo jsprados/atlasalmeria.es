@@ -208,7 +208,7 @@ async function buscar(foco){
  if(foco&&$(foco))$(foco).focus();
 }
 // M06 y T06b: número escrito a la española o con punto decimal: «12,5» y «12.5» son 12,5; «1.250» y «1.250,5», miles
-const numES=t=>{let v=String(t).trim().replace(/\s/g,'');if(!v)return null;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');return isNaN(+v)?null:+v};
+const numES=t=>{let v=String(t).trim().replace(/\s/g,'');if(!v)return null;if(EN())return isNaN(+v.replace(/,/g,''))?null:+v.replace(/,/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');return isNaN(+v)?null:+v};
 let FR=[];
 const fr=(k,lv,c)=>recF(FF[k],lv,c,FY[k]);
 function res(){

@@ -658,7 +658,7 @@ function avisoD2(X,I,de){if(!X.hay||X.ok)return '';const n=X.nci+X.ncs,[t,v]=X.m
 // ids de periodo de cada fichero, en el orden de sus valores: los de «periodos» o, en los ficheros anuales, sus años
 // P8 (auditoría 2): copiar con alternativa. Si el navegador no deja escribir en el portapapeles, la misma tabla aparece en un
 // cuadro de texto, ya seleccionada, para copiarla a mano; nunca se pierde la tabla.
-const hoja=t=>t.replace(/−(?=\d)/g,'-'),filasC=n=>`${n===1?'1 fila copiada, lista':n+' filas copiadas, listas'} para pegar en una hoja de cálculo.`; // una hoja de cálculo solo lee «-3,5» como número
+const hoja=t=>enT(t.replace(/−(?=\d)/g,'-')),filasC=n=>`${n===1?'1 fila copiada, lista':n+' filas copiadas, listas'} para pegar en una hoja de cálculo.`; // una hoja de cálculo solo lee «-3,5» como número
 async function copiar(t,msg,ok){const el=$(msg);if(!el)return;t=hoja(t);const prev=el.nextElementSibling;if(prev&&prev.classList.contains('cpx'))prev.remove();
  try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent=`El navegador no permitió copiar: la tabla está en el cuadro de abajo, ya seleccionada; cópiala con Ctrl+C (⌘C en Mac).`;
   const x=document.createElement('textarea');x.className='cpx';x.readOnly=true;x.rows=Math.min(12,t.split('\n').length+1);x.value=t;x.setAttribute('aria-label','Tabla para copiar');x.spellcheck=false;el.after(x);x.focus({preventScroll:true});x.select()}}

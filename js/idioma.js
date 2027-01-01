@@ -1,7 +1,7 @@
 // ATLAS ALMERÍA · js/idioma.js
-// P17 (plan 18-12): versión mínima en inglés. Traduce los títulos de los grupos y de los bloques, la portada «Empieza aquí»,
-// un resumen de Método y la forma de citar; el resto de la página (indicadores, datos, nombres de lugar, fichas, leyendas,
-// notas de método) sigue en español, y así se avisa en la propia página.
+// P17 (plan 18-12) y ATL-02: versión en inglés. Aquí están los títulos de los grupos y de los bloques, la portada «Empieza aquí», un resumen
+// de Método y la forma de citar. El resto de la interfaz (indicadores, mapas, rankings, series, fichas y ayudas) lo traduce js/ingles.js, que
+// solo se carga en inglés. Las notas largas de cálculo, el Método completo y las fuentes siguen en español, y así se avisa en la página.
 // Se activa con el selector ES/EN de la cabecera, con ?lang=en o con el sufijo ~lang=en de la dirección (lo añade la propia
 // página, para que una vista compartida se abra en el mismo idioma también dentro del visor de Claude, que no pasa ?lang).
 // El documento sigue declarado en español (lang="es"): cada texto traducido lleva lang="en" en su elemento.
@@ -9,6 +9,8 @@
 // Script clásico: lo carga js/carga.js después de datos.js y antes de barra.js; usa $ y esc de carga.js.
 let LANG=/(^|~)lang=en(~|$)/.test(location.hash.slice(1))?'en':PORTADA.lang; // PORTADA.lang: el de ?lang o el elegido en la portada (js/portada.js)
 const EN=()=>LANG==='en';
+// lo que se copia, se descarga o se dibuja en una imagen, en el idioma de la página
+const enT=t=>EN()&&typeof INGLES!=='undefined'?INGLES.copia(t):t;
 const ENB={inicio:'Start here',ficha:'Profile',poblacion:'Population',hogares:'Households and residence',estudios:'Education and activity',renta:'Income',desig:'Inequality',umbrales:'Income thresholds',
  segreg:'Segregation',trayect:'Trajectory',vulner:'Vulnerability',vivienda:'Housing',vtur:'Tourist housing',alquiler:'Housing rentals',empleo:'Employment and pensions',
  nacion:'Nationality by country',urban:'Degree of urbanisation',activ:'Economic activity',elec:'Elections',buscar:'Search',zona:'Custom area',metodo:'Method'};
@@ -19,8 +21,12 @@ const tG=G=>EN()&&ENG[G.g]?ENG[G.g]:G.t;
 const lB=b=>EN()&&ENB[b.k]?' lang="en"':'';
 const lG=G=>EN()&&ENG[G.g]?' lang="en"':'';
 const langSuf=()=>EN()?'~lang=en':'';
-function langLee(sufs){if(sufs.includes('lang=en'))LANG='en'}
-const ENAVISO='Minimal English version: group and block titles, the start page, a summary of the method and how to cite. Everything else, including indicator names, data, place names, profiles and the full method notes, is in Spanish.';
+function langLee(sufs){if(sufs.includes('lang=en')&&!EN()){LANG='en';inglesPon();idiomaFijo()}}
+// la traducción de la interfaz se enciende y se apaga con el idioma; la primera vez se pide. Si no llega, la página queda como antes de tenerla
+let INGP=null;
+function inglesPon(){const hay=typeof INGLES!=='undefined';if(!EN()){if(hay)INGLES.off();return Promise.resolve()}if(hay){INGLES.on();return Promise.resolve()}
+ return INGP??=new Promise(ok=>{const s=document.createElement('script');s.src='js/ingles.js';s.onload=()=>{if(EN())INGLES.on();ok()};s.onerror=()=>{INGP=null;ok()};document.body.append(s)})}
+const ENAVISO='English version: menus, indicators, maps, rankings, series, profiles and help are in English. The calculation notes, the full method notes and the list of sources are still in Spanish; a summary of the method is in English.';
 // cabecera, pie, selector y portada de entrada: lo que no repinta go()
 const ES0={sum:null,p:null,h:null,fue:null};
 function idiomaFijo(){
@@ -29,7 +35,7 @@ function idiomaFijo(){
  if(s&&ES0.sum===null){ES0.sum=s.textContent;ES0.p=p?p.textContent:''}
  if(s){s.textContent=EN()?'What it contains and its sources':ES0.sum;EN()?s.setAttribute('lang','en'):s.removeAttribute('lang')}
  if(p){p.textContent=EN()?'Income, population, employment, rentals, economic activity and election results by census tract, aggregated up to the province: the Household Income Distribution Atlas (Atlas de distribución de renta de los hogares) the Annual Population Census (Censo Anual de Población) and the municipal population register (Padrón continuo) of the Spanish National Statistics Institute (INE), the Ministry of the Interior, the Regional Government of Andalusia and its Institute of Statistics and Cartography (IECA), and the Ministry of Housing and Urban Agenda.':ES0.p;EN()?p.setAttribute('lang','en'):p.removeAttribute('lang')}
- // el aviso de versión mínima va dentro del resumen plegado, para no alargar la cabecera (P13); la portada y Método lo repiten
+ // el aviso de lo que sigue en español va dentro del resumen plegado, para no alargar la cabecera (P13); la portada y Método lo repiten
  let a=$('enav');if(EN()){if(!a){a=document.createElement('p');a.id='enav';a.className='enav';a.lang='en';$('subd')?.append(a)}a.textContent=ENAVISO}else a?.remove();
  let f=$('pie-en');if(EN()){if(!f){f=document.createElement('p');f.id='pie-en';f.lang='en';$('pie')?.after(f)}f.textContent='Census tract boundaries provided by the Spanish National Statistics Institute (Seccionado cedido por el Instituto Nacional de Estadística). Tables, years, access dates and links of every source are listed under Sources, in Spanish.'}else f?.remove();
  const u=$('fuentes')?.querySelector('summary');if(u){ES0.fue??=u.textContent;u.textContent=EN()?'Sources (click to learn more)':ES0.fue;EN()?u.setAttribute('lang','en'):u.removeAttribute('lang')}
@@ -37,7 +43,7 @@ function idiomaFijo(){
  PORTADA.idioma(LANG);
 }
 // la dirección: ?lang lo lleva urlLang (js/portada.js); el sufijo lo pone go()
-function ponLang(l){if(l===LANG)return;LANG=l;urlLang(l);
+function ponLang(l){if(l===LANG)return;LANG=l;urlLang(l);inglesPon();
  idiomaFijo();if(typeof go==='function'&&Object.keys(U).length)go()}
 {const g=document.createElement('div');g.id='idio';g.className='idio';g.setAttribute('role','group');g.setAttribute('aria-label','Fondo e idioma · Background and language');
  g.innerHTML=document.querySelector('#portada .tema').outerHTML+'<button type="button" class="ch" data-lang="es" lang="es" aria-label="ES, español">ES</button><button type="button" class="ch" data-lang="en" lang="en" aria-label="EN, English">EN</button>';

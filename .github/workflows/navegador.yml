@@ -51,9 +51,12 @@ jobs:
       - name: Tabla del mapa y Buscar con condiciones (P16)
         if: always() && steps.dependencias.outcome == 'success'
         run: node tabla.mjs --dir ../.. --out tabla.json
-      - name: Versión mínima en inglés (P17)
+      - name: Cambio de idioma (P17)
         if: always() && steps.dependencias.outcome == 'success'
         run: node idioma.mjs --dir ../.. --out idioma.json
+      - name: Interfaz en inglés (cobertura, cifras y vuelta al español)
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node ingles.mjs --dir ../.. --out ingles.json
       - name: Recorridos guiados de «Empieza aquí» (P19)
         if: always() && steps.dependencias.outcome == 'success'
         run: node recorridos.mjs --dir ../.. --out recorridos.json
@@ -101,6 +104,7 @@ jobs:
             pruebas/navegador/ayuda.json
             pruebas/navegador/tabla.json
             pruebas/navegador/idioma.json
+            pruebas/navegador/ingles.json
             pruebas/navegador/recorridos.json
             pruebas/navegador/calle.json
             pruebas/navegador/niveles.json

@@ -158,7 +158,7 @@ const FICHA=['pob','ext','edad','cm65','rnp','mduc','gini','r60','u10'];
 const bloqueDe=k=>BLK.find(b=>b.ind?.includes(k))?.k;
 // diferencia entre la unidad y una referencia, con la misma regla que los KPI: puntos para porcentajes, % para el resto, parte para recuentos
 // A3 (auditoría 2): una diferencia que se escribe como 0 es «igual», con cualquier signo
-function difer(k,me,r){const d=difer0(k,me,r);if(!d.parte&&/^[+−]0(,0+)?( |$)/.test(d.t)){d.t='igual';d.cero=true}else d.cero=false;return d}
+function difer(k,me,r){const d=difer0(k,me,r);if(!d.parte&&/^[+−]0([.,]0+)?( |$)/.test(d.t)){d.t='igual';d.cero=true}else d.cero=false;return d}
 function difer0(k,me,r){const I=IND[k];if(k==='pob'||k==='cpob'||IND[k]?.parte){const p=100*me[0]/r[0];return {t:!r[0]?'':p>0&&p<.05?'menos del 0,1 %':`${nf(p,1)} %`,parte:true,menos:p>0&&p<.05}}
  // E11: una diferencia de edades se da en años, no en porcentaje
  if(I.u==='años'){const x=me[0]-r[0];return {t:`${x>=0?'+':'−'}${nf(Math.abs(x),1)} ${Math.abs(x)===1?'año':'años'}`,x,abs:true}}if(I.f===pct||I.pp){const x=me[0]-r[0],dd=I.pp||1;return {t:`${x>=0?'+':'−'}${nf(Math.abs(x),dd)} puntos`,x}}// P04: en una variable con signo (escala divergente) o con la referencia en 0, la diferencia va en unidades, no en porcentaje

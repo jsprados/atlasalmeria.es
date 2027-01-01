@@ -1,7 +1,7 @@
-// Prueba de la fase P17: versión mínima en inglés (js/idioma.js).
+// Prueba de la fase P17: el cambio de idioma y lo que js/idioma.js escribe en inglés; el resto de la interfaz lo prueba ingles.mjs.
 // Aquí «portada» es la pestaña «Empieza aquí»; la portada de entrada la prueba portada.mjs, y por ella se entra en cada caso.
 // 1. ?lang=en abre la portada en inglés: grupos y pestañas con su título inglés y lang="en", portada con lang="en",
-//    aviso de versión mínima, cita en inglés con el DOI de la página, y la dirección lleva ~lang=en.
+//    aviso de lo que sigue en español, cita en inglés con el DOI de la página, y la dirección lleva ~lang=en.
 // 2. Cada pestaña de la barra tiene título inglés (ninguna queda en español sin traducir).
 // 3. Las preguntas y actividades de la portada en inglés abren las mismas vistas que las españolas, y cada pregunta
 //    lleva entre paréntesis el nombre oficial del indicador tal como lo declara su fichero de datos (procedencia.indicador).
@@ -48,7 +48,7 @@ if (!/~lang=en$/.test(P.hash)) fallos.push(`la dirección no lleva ~lang=en: ${P
 if (P.lang !== 'en' || P.h2 !== 'Start here') fallos.push('la portada no sale en inglés o sin lang="en"');
 if (P.grupos.some(([, l]) => l !== 'en')) fallos.push('hay grupos sin título inglés');
 if (P.grupos.length !== pestanasES.length) fallos.push('no salen los mismos grupos en los dos idiomas');
-if (!/Minimal English version/.test(P.aviso)) fallos.push('falta el aviso de versión mínima');
+if (!/^English version: .+ still in Spanish/.test(P.aviso)) fallos.push('falta el aviso de lo que sigue en español');
 if (!/Seccionado cedido por el Instituto Nacional de Estadística/.test(P.pie)) fallos.push('el pie inglés no conserva la mención del INE');
 if (P.fuentes !== 'Sources (click to learn more)') fallos.push('las fuentes del pie no llevan su rótulo inglés');
 if (!P.cita.includes(P.doi) || !/\[Data set and web application\]/.test(P.cita)) fallos.push(`cita inglesa incompleta: ${P.cita}`);

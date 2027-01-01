@@ -129,7 +129,7 @@ try {
   for (const x of leg) if (x.svg) x.img = await muestra(x.svg);
   const fam = getComputedStyle(DOC.body).fontFamily, c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`;
   const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
-  const pie = [fu, $('legpa') && !$('legpa').hidden ? $('legpa').textContent : '', fat, `ATLAS ALMERÍA: Estadísticas interactivas por sección censal, ${urlVista()}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
+  const pie = [fu, $('legpa') && !$('legpa').hidden ? $('legpa').textContent : '', fat, `ATLAS ALMERÍA: Estadísticas interactivas por sección censal, ${urlVista()}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, enT(t), W - 24));
   const ll = leg.flatMap(x => lineas(c0, x.t, W - 60).map((t, i) => ({ ...x, t, primera: i === 0 })));
   const H0 = 16 + tl.length * 22 + 6, H = H0 + Hm + 12 + ll.length * 19 + 10 + pie.length * 17 + 12;
   const cv = DOC.createElement('canvas'); cv.width = W * sc; cv.height = H * sc; const ctx = cv.getContext('2d'); ctx.scale(sc, sc);
@@ -162,7 +162,7 @@ try {
  const dibujaSvg = async (sv, tit, nota) => { const R = sv.getBoundingClientRect(), W = Math.round(R.width), Hs = Math.round(R.height), sc = 2; if (!W || !Hs) return null;
   const fam = getComputedStyle(DOC.body).fontFamily, bg = (b => b && b !== 'rgba(0, 0, 0, 0)' ? b : getComputedStyle(DOC.body).backgroundColor || '#fff')(getComputedStyle(sv.closest('.box') || DOC.body).backgroundColor), ink = getComputedStyle(DOC.body).color || '#141210';
   const c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`; const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
-  const pie = [nota, `ATLAS ALMERÍA: Estadísticas interactivas por sección censal, ${urlVista()}`, 'Fuentes, tablas y fechas de consulta: pestaña Método.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
+  const pie = [nota, `ATLAS ALMERÍA: Estadísticas interactivas por sección censal, ${urlVista()}`, 'Fuentes, tablas y fechas de consulta: pestaña Método.'].filter(Boolean).flatMap(t => lineas(c0, enT(t), W - 24));
   const H0 = 16 + tl.length * 22 + 6, H = H0 + Hs + 12 + pie.length * 17 + 12, cv = DOC.createElement('canvas'); cv.width = W * sc; cv.height = H * sc;
   const ctx = cv.getContext('2d'); ctx.scale(sc, sc); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.fillStyle = ink; ctx.textBaseline = 'top'; ctx.font = `600 17px ${fam}`; tl.forEach((t, i) => ctx.fillText(t, 12, 16 + i * 22));
   // el texto del SVG toma la letra de la página por CSS: se copia en línea para que la imagen la conserve
@@ -200,8 +200,9 @@ try {
   if (extra.length < 2) { kp.classList.remove('plegado'); if (b) b.parentElement.remove(); return }
   kp.classList.toggle('plegado', !kpAbierto);
   if (!b) { const p = DOC.createElement('p'); p.className = 'salt kpt'; p.innerHTML = '<button type="button" class="ch" id="kpb" aria-controls="kp"></button>'; kp.after(p); b = $('kpb'); b.onclick = () => { kpAbierto = !kpAbierto; plegar() } }
-  // solo se escribe lo que cambia: escribir el mismo texto también avisaría al observador de la vista y se repetiría sin fin
-  const t = kpAbierto ? 'Ver menos ámbitos' : `Ver ${extra.length} ámbitos más`; if (b.textContent !== t) b.textContent = t; if (b.getAttribute('aria-expanded') !== String(kpAbierto)) b.setAttribute('aria-expanded', String(kpAbierto)) };
+  // solo se escribe lo que cambia: escribir el mismo texto también avisaría al observador de la vista y se repetiría sin fin. Se compara con
+  // lo último escrito (data-t) y no con lo que se lee, que en inglés es otra cosa (js/ingles.js)
+  const t = kpAbierto ? 'Ver menos ámbitos' : `Ver ${extra.length} ámbitos más`; if (b.dataset.t !== t) { b.dataset.t = t; b.textContent = t } if (b.getAttribute('aria-expanded') !== String(kpAbierto)) b.setAttribute('aria-expanded', String(kpAbierto)) };
  addEventListener('resize', () => { try { plegar() } catch (e) {} });
  // los botones se reponen cada vez que la vista se repinta
  const PARES = [['rkc', 'rkd', 'rkcp', 'ch', '_ranking'], ['fc', 'fd', 'fm', 'btn sec', '_buscar']];

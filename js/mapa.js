@@ -135,7 +135,7 @@ function tmSuf(){if(TM.m==='q')return '';return '~t='+(TM.m==='m'?'m:'+TM.c.join
 function tmLee(suf,ind){TM={m:'q',k:5,c:[],i:null};if(!suf)return;const x=/^t=(?:([cin])([345])|(d)|m:(-?[\d.]+(?:,-?[\d.]+){1,3}))$/.exec(suf);if(!x)return;
  if(x[1]==='c'&&x[2]==='5')return;if(x[1])TM={m:x[1],k:+x[2],c:[],i:ind};else if(x[3])TM={m:'d',k:4,c:[],i:ind};else{const c=x[4].split(',').map(Number);if(c.every(Number.isFinite))TM={m:'m',k:c.length+1,c,i:ind}}}
 // números escritos en español: «12.000», «12,5», «-3»; separados por «;»
-function tmNum(t){t=t.trim().replace(/\s/g,'').replace('−','-');if(!t)return NaN;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+function tmNum(t){t=t.trim().replace(/\s/g,'').replace('−','-');if(!t)return NaN;if(EN())return +t.replace(/,/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
  return /^-?\d+(\.\d+)?$/.test(t)?Number(t):NaN}
 function tmValida(c,v,E,F){if(c.length<2||c.length>4)return 'escribe entre 2 y 4 cortes';if(c.some(x=>!Number.isFinite(x)))return 'algún corte no es un número';
  for(let i=1;i<c.length;i++)if(!(c[i]>c[i-1]))return 'los cortes deben ir de menor a mayor, sin repetir';
@@ -171,7 +171,7 @@ function tmPanel(k,E,v,F){const el=$('tramos');if(!el)return;if(E==='categorica'
  const kk=TM.m==='c'||TM.m==='i'||TM.m==='n';
  el.innerHTML=`<details class="tramos"${TMOPEN?' open':''}><summary>Tramos: ${esc(TM.m==='q'?'quintiles':min(TMN[TM.m])+(kk?`, ${TM.k} clases`:''))}</summary><div class="trf"><label class="lbl" for="trm">Método</label><select id="trm">${ops}</select>`+
  (kk?`<label class="lbl" for="trk">Clases</label><select id="trk">${[3,4,5].map(x=>`<option${x===TM.k?' selected':''}>${x}</option>`).join('')}</select>`:'')+
- (TM.m==='m'?`<label class="lbl" for="trc">Cortes, de 2 a 4, separados por «;»${dv?', con el 0':''}</label><input id="trc" type="text" inputmode="decimal" autocomplete="off" value="${esc(TM.c.map(x=>String(x).replace('.',',')).join('; '))}" aria-describedby="trh trerr"><button type="button" id="tra">Aplicar</button><small id="trh" class="meta">Entre ${esc(F(Math.min(...v)))} (excluido) y ${esc(F(Math.max(...v)))}, los valores publicados que se pintan. Las cotas no cuentan.</small>`:'')+
+ (TM.m==='m'?`<label class="lbl" for="trc">Cortes, de 2 a 4, separados por «;»${dv?', con el 0':''}</label><input id="trc" type="text" inputmode="decimal" autocomplete="off" value="${esc(TM.c.map(x=>EN()?x:String(x).replace('.',',')).join('; '))}" aria-describedby="trh trerr"><button type="button" id="tra">Aplicar</button><small id="trh" class="meta">Entre ${esc(F(Math.min(...v)))} (excluido) y ${esc(F(Math.max(...v)))}, los valores publicados que se pintan. Las cotas no cuentan.</small>`:'')+
  `<p id="trerr" class="err" role="alert">${esc(TMERR)}</p>${TM.m!=='q'?'<button type="button" id="trq">Volver a quintiles</button>':''}</div>`+
  `${dv?'<p class="meta">Escala divergente: solo los quintiles simétricos o cortes manuales con el 0.</p>':''}</details>`;
  const re=()=>{TMERR='';const f=foco();TM.i=S.i;marcaH();thematic(k).then(()=>reFoco(f))};

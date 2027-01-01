@@ -24,7 +24,7 @@ const marcaH=leida=>{try{if(enPortada()||location.hash!==HV)return;const h='#'+H
  if(uQ()){if(uQ()!==S.c)uSuelta();else if(U[S.c]){uCanon();uDesc(S.c)}}};
 function rkLee(sufs){S.a=RAIZ;PMIN=0;const r=sufs.find(x=>x.startsWith('r='));if(!r)return;const m=/^r=([a-z]+)\.(\d+)$/.exec(r);if(!m)return;if(LV[m[1]])S.a=m[1];if([0,BASE,2*BASE,10*BASE,25,50,250].includes(+m[2]))PMIN=+m[2]}
 // H08 (Auditoría 6): título de la vista, de lo particular a lo general: indicador y periodo (o pestaña), unidad y nombre del atlas
-const tituloVista=()=>{const B=BLK.find(b=>b.k===S.b),u=['inicio','buscar','zona','metodo'].includes(S.b)?'':nm(S.c)+' · ';return `${B.ind?`${ind().t}, ${perC(S.y)}`:tB(B)} · ${u}ATLAS ALMERÍA`};
+const tituloVista=()=>{const B=BLK.find(b=>b.k===S.b),u=['inicio','buscar','zona','metodo'].includes(S.b)?'':nm(S.c)+' · ',t=B.ind?`${ind().t}, ${perC(S.y)}`:tB(B);return `${EN()&&typeof INGLES!=='undefined'&&INGLES.texto(t)||t} · ${u}ATLAS ALMERÍA`};
 let GEN=0;
 // D1 c): el estado se normaliza antes de pintar; devuelve los avisos para #wl
 function norm(){
