@@ -11,8 +11,8 @@ function cambiaVista(v){const u=umbralDe(S.i),m=S.i.match(XRE);S.i=v==='total'?u
 const CHIP={rnp:'Neta media por persona',rnh:'Neta media por hogar',ruc:'Media por unidad de consumo',mduc:'Mediana por unidad de consumo',rbp:'Bruta media por persona',rbh:'Bruta media por hogar'};
 const chipT=k=>CHIP[k]||IND[k].ts||IND[k].t;
 const opt=(a,v)=>a.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
-// WCAG 2.5.3: el nombre accesible de un botón contiene lo que se lee en él, para poder pedirlo de viva voz
-const nomA=(v,t)=>t.toLowerCase().includes(v.toLowerCase())?t:`${v}: ${t}`;
+// WCAG 2.5.3: el nombre accesible de un botón contiene lo que se lee en él, para poder pedirlo de viva voz. Por palabras enteras: «salarios» no contiene «Salario»
+const nomA=(v,t)=>new RegExp('(^|[^\\p{L}\\p{N}])'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','iu').test(t)?t:`${v}: ${t}`;
 // texto que solo oye quien usa un lector de pantalla; en el ranking completa lo que se ve, sin sustituirlo
 const oye=t=>t?`<span class="sr">${esc(t)}</span>`:'';
 const oyePob=r=>{const v=pobTxt(r),l=pobTxt(r,true),i=l.indexOf(v);return i<0?esc(v)+oye(` (${l})`):oye(l.slice(0,i))+esc(v)+oye(l.slice(i+v.length))};
