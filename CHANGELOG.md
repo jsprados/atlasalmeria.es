@@ -5,7 +5,7 @@
 ### Fondo a elegir, iconos y visitas
 - **Un botón para el fondo claro u oscuro**, en la portada y en la cabecera (`js/portada.js`). Mientras nadie lo pulsa, manda el dispositivo, como hasta ahora. La elección solo se guarda en el navegador de quien lee. En el visor de Claude no sale: allí el fondo lo pone el visor.
 - **Iconos para todos los navegadores.** A `icono.svg` se suman `favicon.ico` (16, 32 y 48 px) y `apple-touch-icon.png` (180 px), con el mismo dibujo.
-- **Visitas, sin cookies** (`js/contador.js`). atlasalmeria.es avisa a GoatCounter de cada dirección que se abre y enseña el total en la portada y en el pie, donde se explica qué se guarda. Es lo único que la página pide fuera de su sitio, y no lo hace en las copias ni en las pruebas.
+- **Visitas, sin cookies** (`js/contador.js`). atlasalmeria.es avisa a GoatCounter de cada dirección que se abre y enseña el total en la portada y en el pie, donde se explica qué se guarda. Es lo único que la página pide fuera de su sitio, y no lo hace en las copias ni en las pruebas. La cifra se renueva al menos a diario: se pide «hasta mañana», porque GoatCounter guarda durante horas la misma respuesta.
 
 ### Dos detalles de la auditoría del 1 de enero de 2027
 - **La portada inglesa, también para los buscadores.** En `?lang=en` cambiaban el título y la dirección canónica, pero la descripción seguía en español. Ahora cambia con ellos, y al volver al español vuelve la de siempre.
