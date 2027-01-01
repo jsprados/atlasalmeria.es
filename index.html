@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Mapa de la provincia de Almería por sección censal: renta neta media por persona en 2024, en quintiles (INE, tabla 30842). Seccionado cedido por el Instituto Nacional de Estadística.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icono.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="artifact-thumbnail" href="compartir.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "ATLAS ALMERÍA: Estadísticas interactivas por sección censal", "alternateName": "Almería por secciones", "description": "Renta, desigualdad, población, estudios, empleo, alquiler, vivienda turística, actividad económica y elecciones por sección censal, distrito, municipio, provincia y agrupaciones propias de la provincia de Almería, con datos oficiales del INE, el IECA, los ministerios del Interior y de Vivienda y la Junta de Andalucía.", "url": "https://atlasalmeria.es/", "sameAs": "https://github.com/jsprados/atlasalmeria.es", "identifier": "https://doi.org/10.5281/zenodo.25206360", "creator": {"@type": "Person", "name": "Juan Sebastián Fernández-Prados", "identifier": "https://orcid.org/0000-0002-7419-3998", "affiliation": {"@type": "Organization", "name": "Universidad de Almería"}}, "license": "https://creativecommons.org/licenses/by-sa/4.0/", "inLanguage": "es", "version": "1.6.0", "dateModified": "2026-12-27", "spatialCoverage": {"@type": "Place", "name": "Provincia de Almería, España"}, "temporalCoverage": "2011/2026", "isBasedOn": ["https://www.ine.es/", "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/", "https://www.mivau.gob.es/", "https://infoelectoral.interior.gob.es/", "https://resultadoseleccionesandalucia.es"], "keywords": ["Almería", "secciones censales", "renta", "desigualdad", "población", "elecciones", "estadística oficial"]}</script>
 <meta name="claude:search" content="Atlas estadístico de la provincia de Almería por sección censal, distrito, municipio y agrupaciones propias (comarca, arciprestazgo, servicios sociales, partido judicial, salud, barrios de la capital y zonas ERACIS), con renta, población, desigualdad y viviendas turísticas del INE, alquiler del Ministerio de Vivienda, empleo, pensiones, nacionalidad por país y actividad económica del IECA, y resultados electorales oficiales. Se abre con una portada que lleva a la provincia; se elige una unidad y un bloque y se ven su ficha, un mapa coroplético, el ranking y la evolución. Sistema de datos territoriales, al estilo de un anuario estadístico.">
@@ -51,6 +51,7 @@ if(new URLSearchParams(location.search).get('lang')==='en')document.documentElem
 // Con ?u= la canónica, og:url y las alternativas de idioma son las de la unidad
 uCanon();
 </script>
+<script src="js/tema.js"></script>
 <link rel="stylesheet" href="estilos.css">
 <!-- H35 (Auditoría 6): sin JavaScript no hay nada que cargar ni controles que respondan; quedan el título, las fuentes, el aviso y la atribución -->
 <noscript><style>#barra,#wl,#head,#main,#fuentes,.saltar{display:none}</style></noscript>
@@ -67,10 +68,10 @@ uCanon();
 <p class="pcor tes"><span class="sr">Cinco clases, de menos a más renta, con cortes en</span> <b>10.395</b> <b>11.633</b> <b>12.762</b> <b>14.730 €</b></p>
 <p class="pcor ten" lang="en"><span class="sr">Five classes, from lower to higher income, with breaks at</span> <b>10,395</b> <b>11,633</b> <b>12,762</b> <b>€14,730</b></p></div>
 <a class="btn" id="entrar" href="#inicio-rnp-provincia-04-2024"><span class="tes">Entrar en el atlas</span><span class="ten" lang="en">Enter the atlas</span></a>
-<p class="pfue"><span class="tes">Quintiles; en gris, una sección con el valor oculto. INE, Atlas de distribución de renta de los hogares, tabla&nbsp;30842. <strong>Seccionado cedido por el Instituto Nacional de Estadística.</strong></span><span class="ten" lang="en">Quintiles; in grey, one tract with a hidden value. INE, Household Income Distribution Atlas, table&nbsp;30842. <strong>Boundaries provided by the INE (<span lang="es">Seccionado cedido por el Instituto Nacional de Estadística</span>).</strong></span></p>
+<p class="pfue"><span class="tes">Quintiles; en gris, una sección con el valor oculto. INE, Atlas de distribución de renta de los hogares, tabla&nbsp;30842. <strong>Seccionado cedido por el Instituto Nacional de Estadística.</strong></span><span class="ten" lang="en">Quintiles; in grey, one tract with a hidden value. INE, Household Income Distribution Atlas, table&nbsp;30842. <strong>Boundaries provided by the INE (<span lang="es">Seccionado cedido por el Instituto Nacional de Estadística</span>).</strong></span> <span class="visitas" hidden><span class="tes">Visitas: <b></b></span><span class="ten" lang="en">Visits: <b></b></span></span></p>
 </div>
 <picture><source id="portada-osc" srcset="portada-oscura.webp" media="(prefers-color-scheme: dark)"><img id="portada-mapa" src="portada.webp" width="1452" height="1491" loading="lazy" data-valores="62b4a42eae01a8c5" alt="Mapa de la provincia de Almería por sección censal: renta neta media por persona en 2024, en quintiles." data-en="Map of the province of Almería by census tract: mean net income per person in 2024, in quintiles."></picture>
-<div class="idio" id="portada-idio" role="group" aria-label="Idioma · Language"><button type="button" class="ch" data-lang="es" lang="es" aria-label="ES, español" aria-pressed="true">ES</button><button type="button" class="ch" data-lang="en" lang="en" aria-label="EN, English" aria-pressed="false">EN</button></div>
+<div class="idio" id="portada-idio" role="group" aria-label="Fondo e idioma · Background and language"><button type="button" class="ch tema" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path class="luna" d="M20.5 14.3A8.7 8.7 0 0 1 9.7 3.5a8.7 8.7 0 1 0 10.8 10.8z"/><g class="sol"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></g></svg></button><button type="button" class="ch" data-lang="es" lang="es" aria-label="ES, español" aria-pressed="true">ES</button><button type="button" class="ch" data-lang="en" lang="en" aria-label="EN, English" aria-pressed="false">EN</button></div>
 </div>
 </section>
 <header class="band top">
@@ -91,10 +92,13 @@ uCanon();
 <main class="band" id="main" tabindex="-1"><p id="status" aria-live="polite">Cargando los datos de la unidad…</p><div id="view" role="tabpanel"></div></main>
 <footer class="band notes" id="foot">
 <p id="pie">Seccionado cedido por el Instituto Nacional de Estadística.</p>
+<p id="privacidad"><span class="tes">atlasalmeria.es no usa cookies. Cuenta las visitas con <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, que guarda totales por página, país, navegador y procedencia, pero no la dirección IP: la tiene en memoria ocho horas como mucho, para no contar dos veces a la misma persona. Sus servidores están en Alemania y Finlandia.</span><span class="ten" lang="en">atlasalmeria.es does not use cookies. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, which keeps totals by page, country, browser and referrer, but not the IP address: it holds it in memory for eight hours at most, so that nobody is counted twice. Its servers are in Germany and Finland.</span></p>
+<p id="visitas" hidden><span class="tes">Visitas: <b></b></span><span class="ten" lang="en">Visits: <b></b></span></p>
 <details id="fuentes"><summary>Fuentes (clic para saber más)</summary><div id="fuel"><p>Cargando las fuentes.</p></div></details>
 </footer>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="pat"></defs></svg>
 <script src="js/portada.js"></script>
 <script src="js/carga.js"></script>
+<script src="js/contador.js" data-codigo="atlasalmeria" data-web="atlasalmeria.es" async></script>
 </body>
 </html>

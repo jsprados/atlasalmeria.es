@@ -25,7 +25,7 @@ const PORTADA=(()=>{
  let vista=a.getAttribute('href').slice(1),lang=R.classList.contains('ingles')?'en':'es',visto=location.hash;
  const enlace=()=>{a.href='#'+vista+(lang==='en'?'~lang=en':'')};
  const idioma=l=>{lang=l;const en=l==='en';R.classList.toggle('ingles',en);enlace();img.alt=en?img.dataset.en:alt;en?img.setAttribute('lang','en'):img.removeAttribute('lang');
-  for(const b of sec.querySelectorAll('.idio button'))b.setAttribute('aria-pressed',String(b.dataset.lang===l));if(enPortada())rotula(l)};
+  for(const b of sec.querySelectorAll('.idio [data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===l));if(enPortada())rotula(l)};
  // el visor de Claude fija el tema en data-theme; sin él manda el del sistema. Un navegador sin light-dark() se queda con el claro
  const tema=()=>{const t=CSS.supports('color','light-dark(#000,#fff)')?R.dataset.theme:'light';osc.media=t==='dark'?'all':t==='light'?'not all':'(prefers-color-scheme: dark)'};
  // qué mapa está cargado: al imprimir con tema oscuro, los colores pasan a los del claro y el mapa no, así que la escala va con él (estilos.css)

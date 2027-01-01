@@ -7,7 +7,7 @@ import crypto from 'crypto';
 
 export const VISTAS = { d: { width: 1280, height: 900 }, t: { width: 960, height: 900 }, m: { width: 390, height: 844 } };
 const TIPOS = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css',
-  '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+  '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 
 // CHROMIUM permite usar un Chromium ya instalado (por ejemplo /opt/pw-browsers/...); sin ella, el que instala Playwright.
 export const lanza = () => chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
