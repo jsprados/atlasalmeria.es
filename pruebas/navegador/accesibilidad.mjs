@@ -4,6 +4,8 @@
 // y con el informe de una zona ERACIS;
 // Renta, también con «Ver como tabla» abierta, y Buscar, también con tres condiciones aplicadas (P16).
 // Uso: node accesibilidad.mjs --dir <carpeta del sitio> [--out informe.json] [--unidad municipio-04013-2024]
+// Mira también que el nombre accesible de cada botón contenga, por palabras enteras, lo que se lee en él (WCAG 2.5.3): axe no lo mira si no
+// se le pide, y «salarios» le vale por «Salario».
 // Sale con código 1 si axe encuentra algún fallo o si falla otra comprobación.
 import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
 import { VISTAS, lanza, sirve, escucha, estable, fallos, arg, resumen } from './comun.mjs';
@@ -14,6 +16,10 @@ const AXE_V = require('axe-core/package.json').version;
 const ETIQUETAS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const DIR = path.resolve(arg('--dir') || '.'), OUT = arg('--out');
 const UNIDAD = arg('--unidad') || 'municipio-04013-2024';
+
+const nombres = () => { const w = s => (s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(' ');
+  return [...document.querySelectorAll('button[aria-label], a[aria-label], summary[aria-label]')].filter(e => e.getClientRects().length && w(e.innerText) && !` ${w(e.getAttribute('aria-label'))} `.includes(` ${w(e.innerText)} `))
+    .map(e => `«${e.innerText.trim().slice(0, 40)}» se llama «${e.getAttribute('aria-label').slice(0, 60)}»`); };
 
 const browser = await lanza();
 const ctx = await browser.newContext({ viewport: VISTAS.d, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce' });
@@ -59,8 +65,8 @@ for (const p of pestanas) {
   await page.evaluate(AXE);
   const ax = await page.evaluate(async t => { const r = await axe.run(document, { runOnly: { type: 'tag', values: t }, resultTypes: ['violations', 'incomplete'] });
     return { violaciones: r.violations.map(v => ({ id: v.id, impacto: v.impact, ayuda: v.help, nodos: v.nodes.length, ejemplo: v.nodes.slice(0, 3).map(n => n.target.join(' ')) })), incompletas: r.incomplete.map(v => v.id) }; }, ETIQUETAS);
-  const r = { pestana: p.nombre, id: p.id, hash: foto.extra.hash, estable: ok, leyenda: foto.leyenda, errores: [...errores], ...ax };
-  r.fallos = [...fallos(r), ...ax.violaciones.map(v => `axe ${v.id} (${v.impacto}, ${v.nodos} elementos): ${v.ayuda}; ${v.ejemplo.join(' | ')}`)];
+  const r = { pestana: p.nombre, id: p.id, hash: foto.extra.hash, estable: ok, leyenda: foto.leyenda, errores: [...errores], ...ax, nombres: await page.evaluate(nombres) };
+  r.fallos = [...fallos(r), ...ax.violaciones.map(v => `axe ${v.id} (${v.impacto}, ${v.nodos} elementos): ${v.ayuda}; ${v.ejemplo.join(' | ')}`), ...r.nombres.map(n => `el nombre accesible no contiene lo que se lee (2.5.3): ${n}`)];
   res.push(r);
   process.stderr.write(`${p.nombre}: ${r.fallos.length ? r.fallos.length + ' fallos' : 'bien'}\n`);
 }
