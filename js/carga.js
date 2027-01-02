@@ -4,7 +4,8 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // H16 (Auditoría 6): el signo de un negativo es «−» y no un guion, y lo que se redondea a cero no lleva signo
-const nf=(v,d=0)=>{const t=v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});return t[0]!=='-'?t:(/[1-9]/.test(t)?'−':'')+t.slice(1)};
+// en inglés (js/ingles.js), la coma separa los miles y el punto, los decimales
+const nf=(v,d=0)=>{const t=v.toLocaleString(typeof LANG!=='undefined'&&LANG==='en'?'en-GB':'es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});return t[0]!=='-'?t:(/[1-9]/.test(t)?'−':'')+t.slice(1)};
 // P01: los años, las tablas y las fechas salen de datos/manifiesto.json, que mantiene construir/actualiza.py; aquí no se escriben
 let M, UJ;
 {
@@ -24,6 +25,6 @@ let M, UJ;
  });
  addEventListener('error', vigia);
  Promise.all(['datos/manifiesto.json', 'datos/unidades.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })))
-  .then(([m, u]) => { M = m; UJ = u; return MODULOS.reduce((p, n) => p.then(() => uno(n)), Promise.resolve()); })
+  .then(([m, u]) => { M = m; UJ = u; return MODULOS.reduce((p, n) => p.then(() => uno(n)).then(() => (n === 'idioma' ? inglesPon() : null)), Promise.resolve()); })
   .then(() => removeEventListener('error', vigia), e => { removeEventListener('error', vigia); if (e !== roto) fallo(e); });
 }

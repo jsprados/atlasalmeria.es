@@ -96,7 +96,7 @@ atlasalmeria.es/
 ├── estilos.css       # estilos
 ├── salida.css        # herramientas de salida y hoja de impresión
 ├── portada*.webp     # el mapa de la portada, para tema claro y para tema oscuro
-├── js/               # lógica: portada de entrada (portada.js), mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos), informe de barrio, de zona ERACIS y de sección, fuentes del pie (fuentes.js) y versión mínima en inglés (idioma.js)
+├── js/               # lógica: portada de entrada (portada.js), mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos), informe de barrio, de zona ERACIS y de sección, fuentes del pie (fuentes.js) y versión en inglés: selector, portada y resumen del método (idioma.js) y el resto de la interfaz (ingles.js, que solo se pide en inglés)
 ├── datos/            # un .json por indicador + manifiesto.json
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
